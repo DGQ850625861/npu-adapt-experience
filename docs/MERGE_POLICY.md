@@ -4,31 +4,33 @@
 
 ## 1. main 分支门禁
 
-目标设置：
+当前生效设置（2026-12-21 已在 GitHub 仓库配置）：
 
+- Ruleset **`Protect main: PR, policy, linear history`** 为 Active，目标是默认分支 `main`。
 - 只能通过 **Pull Request** 合入，禁止直接向 `main` 推送。
-- 至少 **1 个来自非作者的批准**；有新提交时自动让旧批准失效，避免批准旧版本后夹带新改动。
-- 所有必需状态检查必须为绿色，分支需与最新 `main` 同步后才允许合并。
+- 至少 **1 个非作者批准**；有新提交时自动让旧批准失效，并要求最近一次可评审推送获得批准。
+- 必需状态检查 `Commit and PR policy` 必须为绿色；分支必须与最新 `main` 同步后才允许合并。
 - 所有 PR 对话必须已解决。
 - 禁止 force push、禁止删除 `main`、要求线性历史。
-- 仓库管理员只能在明确记录的紧急情况下绕过；日常合并不得绕过。
+- `Repository admin` 角色被列入 bypass，**仅限 Pull Request 流程**（`For pull requests only`），用于维护者在无人可评审时处理发布或紧急恢复；不能借此直接向 `main` 推送。日常内容 PR 不得绕过评审/检查，绕过操作保留在 PR 时间线中供审计。
+- 自动合并（Auto-merge）暂未启用；如需开启，先用单独的治理 PR 说明触发条件与必需检查。
 
-GitHub 实际启用情况以仓库 `Settings → Rules` / 分支保护页面为准。当前门禁依赖的自动检查：
+当前已上线的自动检查：
 
 | 检查 | 作用 |
 |---|---|
 | `Commit and PR policy` | PR 标题、PR 内每个提交及 `main` 推送提交必须符合 [COMMIT_CONVENTIONS.md](COMMIT_CONVENTIONS.md) |
 | `Validate knowledge base` | 内容落地后启用：校验目录/元数据/链接/OKF v0.1 |
 
-> 仓库初始化时先启用提交规范门禁；内容校验工作流随正式内容 PR 一起合并，届时必须把它加入 `main` 的必需状态检查。这里不把尚未上线的检查说成已经生效。
+> 仓库初始化时先启用提交规范门禁；内容校验工作流随正式内容 PR 一起合并，届时必须把它加入 `main` 的必需状态检查。这里不把尚未上线的检查说成已经生效。按仓库初始化计划，这一阶段只推送了治理基线，业务内容与 `Validate knowledge base` 尚未上线。
 
 ## 2. 合并方式
 
-- **只允许 Squash Merge**：一个 PR 在 `main` 上生成一个 Conventional Commit，PR 标题即合并提交标题，PR 描述作为扩展正文保留。
+- **只允许 Squash Merge**：仓库设置与 ruleset 都限制为 squash；一个 PR 在 `main` 上生成一个 Conventional Commit，PR 标题即合并提交标题，PR 描述作为扩展正文保留。
 - 关闭 Merge Commit 与 Rebase Merge，避免分叉历史与重复提交。
 - 合并后自动删除 head branch；合并前可启用 “Automatically delete head branches”。
-- 不允许作者用管理员权限给自己的 PR 批准或绕过必需检查。维护者本人作为唯一维护者时，管理员绕过只用于恢复仓库；正常内容 PR 仍需等待第二人批准，或在公开协作尚未建立前暂不合并。
-- 不启用自动合并直到至少一个必需检查（提交规范门禁）已运行并被设置为 required。
+- 作者不能批准自己的 PR。`Repository admin` 的 PR-only bypass 只用于发布/恢复；常规内容 PR 仍需第二人批准。当前只有一名维护者时，不应把日常内容更新当作“紧急绕过”。
+- 自动合并保持关闭，直到治理 PR 明确开启条件；即使开启，也必须保留评审与必需检查。
 
 ## 3. 一个 PR 的合并检查单
 
