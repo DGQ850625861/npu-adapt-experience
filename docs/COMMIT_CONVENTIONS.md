@@ -1,0 +1,95 @@
+# 提交与 PR 命名规范
+
+本仓库采用 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/zh-hans/v1.0.0/) 的提交信息格式。由于 `main` 只接受 **Squash Merge**，**PR 标题就是最终落到 `main` 的提交标题**，因此 PR 标题也必须遵守同一规范。
+
+## 1. 强制格式
+
+```text
+<type>(<scope>): <subject>
+```
+
+- `type`：必填，只能取下面表格中的小写类型。
+- `scope`：必填，用小写英文、数字、点、下划线、连字符和 `/` 表示受影响范围。
+- `subject`：必填，简洁说明改了什么、为什么；不超过整行 100 个字符；末尾不加 `.` 或 `。`；冒号后只留一个空格。
+- 破坏性变更：在 `)` 后、`:` 前加 `!`，例如 `refactor(models)!: ...`，并在正文 footer 用 `BREAKING CHANGE:` 说明迁移方式。
+- 正文可选；有正文时，**第二行必须为空行**，其后写背景、取舍、证据与验证边界。PR 描述可以比提交正文更详细。
+
+提交或 PR 标题不符合上面的 header 格式、类型/范围不合法、超长、末尾带句号，或者正文前缺少空行，自动检查都会失败。
+
+## 2. type 取值
+
+| type | 什么时候用 |
+|---|---|
+| `feat` | 新增模型/官方版本/经验/案例、目录分支或对使用者可见的新能力 |
+| `fix` | 修正错误结论、失效链接、错误代码、校验缺陷或安全问题 |
+| `docs` | 只改说明、贡献流程、模板、README 等文档 |
+| `refactor` | 调整目录、移动/合并文档、改写结构但不改变技术结论 |
+| `test` | 只新增或修改测试 |
+| `ci` | 只修改 GitHub Actions、门禁、分支/合并流程等 CI 配置 |
+| `build` | 构建、依赖或工具链配置 |
+| `chore` | 维护性工作，不改变内容语义 |
+| `revert` | 回滚之前的提交，正文写清被回滚的提交与原因 |
+
+新增一条**有技术结论的经验**用 `feat`；纠正已有结论用 `fix`，避免用 `docs` 笼统覆盖内容变更。
+
+## 3. scope 取值
+
+scope 用来定位影响范围，不是自由标签：
+
+- **仓库级**：`repo`、`governance`、`ci`、`tools`、`tests`；
+- **模型内容**：`<模型标识>/<官方版本>/<training|inference>/<cpu-side|npu-side>`，例如 `flashocc/v1.0.0/training/npu-side`；
+- **跨分支/跨模型结构**：`models`、`templates`、`docs`。
+
+scope 只能使用小写 ASCII 字符 `[a-z0-9._-]`，层级用 `/` 分隔，不能有空段、大写或空格。官方版本号含有特殊字符时，在 scope 中使用符合上述字符集的小写形式。当前业务目录仍在讨论中；确定后的模型/版本标识应按本规则使用。
+
+## 4. 示例
+
+正确：
+
+```text
+feat(flashocc/v1.0.0/training/npu-side): add HCCL float64 guidance
+fix(flashocc/v1.0.0/inference/cpu-side): correct GT version constraint
+refactor(models): split training and inference branches
+docs(governance): explain squash-only merge policy
+ci(repo): enforce commit policy checks
+test(tools): cover malformed commit headers
+```
+
+带正文与破坏性说明：
+
+```text
+refactor(models)!: restructure official model versions
+
+Move content from the draft tree into official-version directories.
+Update metadata and cross-links in the same change.
+
+BREAKING CHANGE: paths under models/ have changed; update saved links.
+```
+
+不合规：
+
+```text
+add docs                         # 没有 type(scope) 与冒号
+Feat(repo): uppercase type       # type 必须小写
+feat: missing scope              # 必须显式写 scope
+feat(Repo): uppercase scope      # scope 必须小写
+docs(governance): ends with a period.
+fix(repo): subject
+body without a blank separator   # 第二行必须为空行
+```
+
+## 5. 分支与 PR
+
+- 建议分支名：`<type>/<scope>-<short-topic>`，例如 `docs/commit-conventions`、`feat/flashocc-hccl-guide`；禁止直接向 `main` 推送（维护者紧急绕过规则见 [MERGE_POLICY.md](MERGE_POLICY.md)）。
+- 建议一个 PR 只做一件事：一条经验、一次结构迁移或一次规则修订。结构迁移产生的机械改动尽量单独成 PR，避免技术结论更新被改名 diff 掩盖。
+- PR 标题必须符合本规范；PR 描述写清改了什么、影响哪些模型/版本/训练或推理分支/CPU 或 NPU 侧、证据与验证、公开边界。
+- **PR 内的每个提交也都会被检查。** 允许在开发分支上多次提交，但每个提交标题都要合规；合并时统一 squash 为一个 Conventional Commit。
+- 本地提交前可自检：
+
+  ```bash
+  python scripts/check_commit_message.py --kind commit --message "feat(repo): add model version index"
+  python scripts/check_commit_message.py --kind pr-title --message "docs(repo): define contribution gates"
+  python scripts/check_commit_message.py --kind commit --range origin/main..HEAD
+  ```
+
+自动检查定义在 [`.github/workflows/policy.yml`](../.github/workflows/policy.yml)，与 `main` 分支保护的必需状态检查配合使用。规范文档的修改也要经过同一 PR 门禁。
