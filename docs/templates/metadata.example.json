@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "model": {
+    "slug": "examplemodel",
+    "name": "Example Model"
+  },
+  "version": {
+    "slug": "unversioned+custom.example.r1",
+    "display": "unversioned+custom.example.r1",
+    "official_release": false,
+    "upstream_version": null,
+    "custom_suffix": "custom.example.r1",
+    "base_verified": false,
+    "version_note": "模板示例：官方基线未确认。真实内容必须替换；确认官方基线后才能使用其前缀。"
+  },
+  "profile": "profile.md",
+  "documents": {
+    "training": {
+      "cpu-side": [],
+      "npu-side": []
+    },
+    "inference": {
+      "cpu-side": [],
+      "npu-side": []
+    },
+    "case_studies": []
+  }
+}

@@ -19,6 +19,7 @@ class CommitMessageTests(unittest.TestCase):
         examples = [
             "feat(flashocc/v1.0.0/training/npu-side): add HCCL float64 guidance",
             "fix(flashocc/v1.0.0/inference/cpu-side): correct GT version constraint",
+            "feat(flashocc/unversioned+custom.fisheye.r1/training/npu-side): add operator guidance",
             "refactor(models): split training and inference branches",
             "ci(repo): enforce commit policy checks!",
             "revert(governance): restore previous merge rules",

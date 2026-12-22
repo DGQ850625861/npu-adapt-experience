@@ -17,7 +17,7 @@ from pathlib import Path
 ALLOWED_TYPES = ("feat", "fix", "docs", "refactor", "test", "ci", "build", "chore", "revert")
 HEADER_RE = re.compile(
     r"^(?P<type>" + "|".join(ALLOWED_TYPES) + r")"
-    r"\((?P<scope>[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*)\)"
+    r"\((?P<scope>[a-z0-9][a-z0-9._+-]*(?:/[a-z0-9][a-z0-9._+-]*)*)\)"
     r"(?P<breaking>!)?: (?P<subject>.+)$"
 )
 MAX_HEADER_LENGTH = 100
