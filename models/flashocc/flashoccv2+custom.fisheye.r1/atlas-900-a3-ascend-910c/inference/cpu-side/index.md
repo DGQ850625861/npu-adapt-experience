@@ -2,4 +2,4 @@
 
 # Concepts
 
-<!-- no concepts directly in this directory yet -->
+* [推理 mIoU 掉点先锁 GT 与样本口径，不要先怀疑算子](lock-eval-gt-and-sample-manifest-before-miou.md)
