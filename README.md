@@ -2,6 +2,8 @@
 
 面向 AI 检索与复用的开源 NPU 模型适配经验库：**把真实踩过的坑写成短小、固定结构、带证据边界的原子经验。**
 
+**硬性收录范围：只接受真实 NPU 适配过程中实际遇到的问题（`kind: fix`），或有基线、有实测、有正确性回归的优化点（`kind: optimization`）。** 通用教程、论文笔记、新闻、泛泛最佳实践、未经实测的优化点子等一律禁止提交；详情见 [TAXONOMY.md 的收录范围](TAXONOMY.md#0-收录范围硬性准入)。
+
 - 仓库：[npu-adapt/npu-adapt-experience](https://github.com/npu-adapt/npu-adapt-experience)
 - 当前阶段：首批可复验经验（FlashOCCV2 鱼眼泊车定制）
 - 许可：[Apache License 2.0](LICENSE)
@@ -41,7 +43,7 @@ category, status, tags, stack_npu, stack_os, stack_python, stack_cann,
 stack_driver, stack_torch, stack_torch_npu, stack_framework, updated
 ```
 
-`kind` 取 `fix`（错误修复/兼容规避）或 `optimization`（性能、显存、启动耗时等调优）；后者可配合 `category: performance`。
+`kind` 只能是 `fix`（适配中实际遇到的问题）或 `optimization`（实测有效的优化点），其他内容禁止提交；后者可配合 `category: performance`。
 
 正文只有五个固定二级标题，顺序不变：
 

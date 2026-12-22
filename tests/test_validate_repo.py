@@ -77,6 +77,10 @@ class ValidatorTests(unittest.TestCase):
         self.edit(EXAMPLE, "stage: training", "stage: inference")
         self.assertTrue(any("target/stage/side must match directory" in e for e in self.errors()))
 
+    def test_only_fix_or_optimization_kind_is_allowed(self) -> None:
+        self.edit(EXAMPLE, "kind: fix", "kind: tutorial")
+        self.assertTrue(any("kind must be one of ['fix', 'optimization']" in e for e in self.errors()))
+
     def test_extra_frontmatter_field_is_rejected(self) -> None:
         self.edit(EXAMPLE, "category: launcher", "category: launcher\nseverity: high")
         self.assertTrue(any("unknown fields ['severity']" in e for e in self.errors()))
