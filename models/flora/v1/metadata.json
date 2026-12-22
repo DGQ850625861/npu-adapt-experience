@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "model": {
+    "slug": "flora",
+    "name": "Flora"
+  },
+  "version": {
+    "slug": "v1",
+    "official_release": true,
+    "upstream_version": "v1",
+    "custom_suffix": null,
+    "base_verified": true
+  },
+  "targets": {
+    "atlas-900-a3-ascend-910c": {
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
+      "documents": {
+        "training": {
+          "cpu-side": [],
+          "npu-side": []
+        },
+        "inference": {
+          "cpu-side": [],
+          "npu-side": [
+            "atlas-900-a3-ascend-910c/inference/npu-side/gdn-forward-substitution-for-slow-triangular-solve.md"
+          ]
+        }
+      }
+    }
+  }
+}

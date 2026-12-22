@@ -10,3 +10,4 @@ okf_version: "0.1"
 
 * [flashocc](flashocc/) - FlashOCC 的模型版本、硬件目标适配经验与证据。
 * [yolo26](yolo26/) - YOLO26-seg 多光谱分割模型的 NPU 训练适配经验。
+* [flora](flora/) - Flora 的模型版本、硬件目标适配经验与证据。
