@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: policy-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -40,6 +42,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python scripts/check_commit_message.py --kind commit --range "$BASE_SHA..$HEAD_SHA"
+
+      - name: Require linked issue in pull request description
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/check_pr_issue_link.py
 
       - name: Check pushed commit
         if: github.event_name == 'push'

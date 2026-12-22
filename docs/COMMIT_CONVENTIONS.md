@@ -83,7 +83,7 @@ body without a blank separator   # 第二行必须为空行
 
 - 建议分支名：`<type>/<scope>-<short-topic>`，例如 `docs/commit-conventions`、`feat/flashocc-hccl-guide`；禁止直接向 `main` 推送。合并前必须获得非作者批准；当前唯一维护者 `@ltluchao` 的单维护者 PR-only 例外见 [MERGE_POLICY.md](MERGE_POLICY.md)。
 - 建议一个 PR 只做一件事：一条经验、一次结构迁移或一次规则修订。结构迁移产生的机械改动尽量单独成 PR，避免技术结论更新被改名 diff 掩盖。
-- PR 标题必须符合本规范；PR 描述写清改了什么、影响哪些模型/版本/训练或推理分支/CPU 或 NPU 侧、证据与验证、公开边界。
+- PR 标题必须符合本规范；PR 描述必须关联至少一个仓库内真实 issue（见第 6 节），并写清改了什么、影响哪些模型/版本/训练或推理分支/CPU 或 NPU 侧、证据与验证、公开边界。
 - **PR 内的每个提交也都会被检查。** 允许在开发分支上多次提交，但每个提交标题都要合规；合并时统一 squash 为一个 Conventional Commit。
 - 本地提交前可自检：
 
@@ -94,3 +94,22 @@ body without a blank separator   # 第二行必须为空行
   ```
 
 自动检查定义在 [`.github/workflows/policy.yml`](../.github/workflows/policy.yml)，与 `main` 分支保护的必需状态检查配合使用。规范文档的修改也要经过同一 PR 门禁。
+
+## 6. PR 必须关联 Issue（强制）
+
+每个 PR 的描述中必须至少包含一个有效的仓库内 issue 关联，使用以下 GitHub 关键字之一：
+
+```text
+Closes #123
+Fixes #456
+Resolves #789
+Refs #123
+```
+
+- 闭合类关键字：`close` / `closes` / `closed`、`fix` / `fixes` / `fixed`、`resolve` / `resolves` / `resolved`。用于本次提交解决的问题或优化点，PR 合并后自动关闭该 issue。
+- 非闭合关联：`ref` / `refs` / `reference` / `references`。用于长期 issue 或仅关联但不自动关闭的 issue。
+- 关键字后必须是 `#<正整数>`；可写多个关联（例如 `Closes #12, Refs #34`），其中每一个都必须指向当前仓库真实存在的 **Issue**。
+- 自动检查通过 GitHub API 核对 issue 是否存在；无效编号、不存在的编号、指向 Pull Request 的编号、没有任何有效关联的 PR 都会失败（必需检查 `Commit and PR policy` 为红色）。
+- 没有合适 issue 时，先创建 issue 说明“实际遇到的适配问题”或“已实测的优化点”，再在 PR 描述中关联；不能在描述里编造编号或只在评论里补充。
+- PR 描述被编辑后自动检查会重跑；作者、评审人和合并者都应确认 issue 与本次改动真实相关，不能为了过检查随便挂一个无关 issue。
+- 使用 `Closes #N` 时，当前固定 Squash 策略会保留含关联关键字的 PR 描述，合并后由 GitHub 自动关闭 issue。未修复 issue 时使用 `Refs #N`，不要错误关闭。

@@ -25,7 +25,7 @@ MODEL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TARGET_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 OFFICIAL_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 CUSTOM_RE = re.compile(r"^(?P<base>unversioned|[a-z0-9][a-z0-9._-]*)\+custom\.(?P<variant>[a-z0-9][a-z0-9._-]*?)\.r(?P<revision>[1-9][0-9]*)$")
-REQUIRED_ROOT_FILES = ("README.md", "LICENSE", "NOTICE", "TAXONOMY.md", "CONTRIBUTING.md", "docs/COMMIT_CONVENTIONS.md", "docs/MERGE_POLICY.md", ".github/workflows/validate.yml", ".github/workflows/policy.yml", "scripts/validate_repo.py", "tests/test_validate_repo.py")
+REQUIRED_ROOT_FILES = ("README.md", "LICENSE", "NOTICE", "TAXONOMY.md", "CONTRIBUTING.md", "docs/COMMIT_CONVENTIONS.md", "docs/MERGE_POLICY.md", ".github/workflows/validate.yml", ".github/workflows/policy.yml", "scripts/validate_repo.py", "scripts/check_pr_issue_link.py", "tests/test_validate_repo.py")
 SECRET_PATTERNS = (("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b")), ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")), ("OpenAI-style key", re.compile(r"\bsk-[A-Za-z0-9_-]{32,}\b")), ("private key", re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----")))
 PRIVATE_INFO_PATTERNS = (
     ("email address", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),

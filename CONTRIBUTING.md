@@ -33,6 +33,7 @@
 ## 提交与评审
 
 - 不直接推送 `main`；每个提交和 PR 标题都符合 `<type>(<scope>): <subject>`，细节见 [docs/COMMIT_CONVENTIONS.md](docs/COMMIT_CONVENTIONS.md)。
+- **PR 必须关联真实 issue**：在描述中写 `Closes #N`、`Fixes #N`、`Resolves #N` 或 `Refs #N`；没有合适的 issue 时先创建一个（PR 编号不能当作 issue），自动检查会拒绝缺失、无效或不存在于当前仓库的关联。
 - 一个 PR 聚焦一件事；描述写影响范围、证据/验证、已知限制与公开边界检查。
 - 合并要求见 [docs/MERGE_POLICY.md](docs/MERGE_POLICY.md)：非作者批准、必需检查、对话解决、线性历史、Squash only、自动合并关闭。
 - 参与讨论与评审请保持尊重、对事不对人；不得骚扰、歧视或泄露他人隐私。
