@@ -135,6 +135,30 @@ class ValidatorTests(unittest.TestCase):
             f.write("\n```python\n# [example](missing.md)\n```\n")
         self.assertEqual([], self.errors())
 
+    def test_hidden_hyperlink_syntax_is_rejected(self) -> None:
+        example = self.root / EXAMPLE
+        original = example.read_text(encoding="utf-8")
+        samples = {
+            "Markdown link": "[click here](https://example.com/page)",
+            "Markdown image": "![tracking pixel](https://example.com/pixel.png)",
+            "reference definition": "[click][ref]\n\n[ref]: https://example.com/page",
+            "angle autolink": "<https://example.com/page>",
+            "raw HTML anchor": '<a href="https://example.com/page">click</a>',
+            "raw HTML iframe": '<iframe src="https://example.com/embed"></iframe>',
+        }
+        for label, sample in samples.items():
+            with self.subTest(label=label):
+                example.write_text(original + "\n" + sample + "\n", encoding="utf-8", newline="\n")
+                self.assertTrue(
+                    any("hidden hyperlink is forbidden" in e for e in self.errors()),
+                    label,
+                )
+
+    def test_visible_raw_url_and_backtick_path_are_allowed(self) -> None:
+        with (self.root / EXAMPLE).open("a", encoding="utf-8") as f:
+            f.write("\n参考：https://example.com/public-documentation\n相关路径：`../npu-side/example.md`\n")
+        self.assertEqual([], self.errors())
+
 
 if __name__ == "__main__":
     unittest.main()

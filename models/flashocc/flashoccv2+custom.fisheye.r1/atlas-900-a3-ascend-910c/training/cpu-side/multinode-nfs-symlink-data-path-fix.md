@@ -71,4 +71,4 @@ updated: 2026-12-22
 
 - 仅在 `stack` 所列节点/容器环境验证；其他存储类型、systemd 自动挂载配置或非 Docker 运行时需按相同链路重新排查。
 - `umount`、`mount` 和重建容器会改变系统状态，必须确认挂载点无其他进程使用且数据有备份；无权限时交由系统管理员处理。
-- 该结论针对宿主机/NFS 数据链路；若挂载与数据路径正常，应转查文件清单或读权限。HCCL 相关多机问题另见 [HCCL 控制面/数据面排查](hccl-control-plane-vs-data-plane-hccs-misdiagnosis.md)。
+- 该结论针对宿主机/NFS 数据链路；若挂载与数据路径正常，应转查文件清单或读权限。HCCL 相关多机问题另见 `HCCL 控制面/数据面排查`（`hccl-control-plane-vs-data-plane-hccs-misdiagnosis.md`）。

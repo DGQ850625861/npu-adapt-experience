@@ -30,7 +30,7 @@ updated: 2026-12-22
   RuntimeError: HCCL allreduce: Unsupported data type at::kDouble
   ```
 - 常见触发：`metric = torch.from_numpy(np_counts).to(device); dist.all_reduce(metric)`，其中 NumPy 浮点计数/默认数组是 float64。
-- 单卡或单进程不走多 rank all_reduce 时可能正常；训练 loss 里的具体触发案例见 [CE loss float64 类型提升](hccl-allreduce-kdouble-ce-loss-cast-float32.md)。
+- 单卡或单进程不走多 rank all_reduce 时可能正常；训练 loss 里的具体触发案例见 `CE loss float64 类型提升`（`hccl-allreduce-kdouble-ce-loss-cast-float32.md`）。
 
 ## Analysis
 

@@ -64,5 +64,5 @@ updated: 2026-12-22
 ## Limits
 
 - 仅在 `stack` 所列 CANN/PyTorch/mmdet 环境验证；其他 CANN 版本对 kDouble 的支持、其他 loss 路径或自定义损失函数需重新确认。
-- 该修复解决进入 HCCL 的 double 类型；不会修复 OOM、通信拓扑或数值精度实现差异。通用 all_reduce float64 经验见 [HCCL float64 all_reduce](hccl-float64-allreduce.md)。
+- 该修复解决进入 HCCL 的 double 类型；不会修复 OOM、通信拓扑或数值精度实现差异。通用 all_reduce float64 经验见 `HCCL float64 all_reduce`（`hccl-float64-allreduce.md`）。
 - 日志打印计数用于确认路径命中，不是精度证明；精度需在相同权重、数据与指标口径下另行对齐。

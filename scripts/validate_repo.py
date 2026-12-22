@@ -139,6 +139,37 @@ def display(p: Path, root: Path) -> str:
         return str(p)
 
 
+HIDDEN_LINK_PATTERNS = (
+    ("Markdown link/image", re.compile(r"!?\[[^\]\n]*\]\([^)\n]*\)")),
+    ("reference-style link definition", re.compile(r"^\s{0,3}\[[^\]\n]+\]:\s*\S+")),
+    ("reference-style link use", re.compile(r"!?\[[^\]\n]+\]\[[^\]\n]*\]")),
+    ("angle-bracket autolink", re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]+>")),
+    ("raw HTML link/embed tag", re.compile(r"(?i)<\s*/?\s*(?:a|img|iframe|object|embed|form|link|meta|base|svg|video|audio|source|script)\b[^>]*>")),
+)
+
+
+def check_hidden_links(body: str) -> list[str]:
+    """Reject rendered link/image syntax in experience prose; code examples are ignored."""
+    problems: list[str] = []
+    fence: str | None = None
+    for line in body.splitlines():
+        marker_match = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker_match:
+            marker = marker_match.group(1)
+            if fence is None:
+                fence = marker[0] * len(marker)
+            elif marker.startswith(fence):
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        prose = re.sub(r"(`+)(.+?)\1", "", line)
+        for description, pattern in HIDDEN_LINK_PATTERNS:
+            if pattern.search(prose):
+                problems.append(f"hidden hyperlink is forbidden in Experience body: {description}")
+    return problems
+
+
 def check_experience(path: Path, root: Path, version_dir: Path, target: str, stage: str, side: str) -> list[str]:
     errs: list[str] = []
     label = display(path, root)
@@ -195,6 +226,8 @@ def check_experience(path: Path, root: Path, version_dir: Path, target: str, sta
         errs.append(f"{label}: headings must be exactly {SECTIONS} in order; got {headings}")
     if len(body.splitlines()) > 160:
         errs.append(f"{label}: body exceeds 160 lines; split or shorten the experience")
+    for problem in check_hidden_links(body):
+        errs.append(f"{label}: {problem}")
     return errs
 
 

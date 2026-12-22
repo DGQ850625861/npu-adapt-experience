@@ -48,7 +48,7 @@ updated: 2026-12-22
 
   assert len(data["infos"]) == EXPECTED_SAMPLE_COUNT
   ```
-- 同时核对 checkpoint 来源/摘要或 iter 两侧一致；样本 ID 集合与过滤规则而不只总数；类别映射、混淆矩阵/mIoU 实现及分布式聚合 dtype（另见 [HCCL float64](../../training/npu-side/hccl-float64-allreduce.md)）；保留两侧评估日志、GT 清单与权重标识。
+- 同时核对 checkpoint 来源/摘要或 iter 两侧一致；样本 ID 集合与过滤规则而不只总数；类别映射、混淆矩阵/mIoU 实现及分布式聚合 dtype（另见 `HCCL float64`（`../../training/npu-side/hccl-float64-allreduce.md`））；保留两侧评估日志、GT 清单与权重标识。
 - 避免路径改写脚本只换前导目录而保留可静默回退的旁路，配置错误应直接失败。
 
 ## Verification

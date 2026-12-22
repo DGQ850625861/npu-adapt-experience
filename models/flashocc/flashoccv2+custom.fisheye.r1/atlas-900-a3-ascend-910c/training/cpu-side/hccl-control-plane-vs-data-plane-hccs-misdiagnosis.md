@@ -63,4 +63,4 @@ updated: 2026-12-22
 
 - 仅在 `stack` 所列配置验证；其他拓扑、CANN/HCCL 版本或非超节点环境可能选择 RoCE/TCP，须用 `transporttype` 重新确认，不能直接套用 HCCS 假设。
 - 控制面网卡必须实际可达且配置了 IPv4；若业务网本身不通，改数据面配置也无法修复 socket 超时。
-- plog 是归档中的权威证据，但日志路径和字段在不同版本可能不同；其他集合通信的报错应先区分控制面还是数据面。相关训练 loss dtype 问题见 [HCCL allreduce kDouble](../npu-side/hccl-allreduce-kdouble-ce-loss-cast-float32.md)。
+- plog 是归档中的权威证据，但日志路径和字段在不同版本可能不同；其他集合通信的报错应先区分控制面还是数据面。相关训练 loss dtype 问题见 `HCCL allreduce kDouble`（`../npu-side/hccl-allreduce-kdouble-ce-loss-cast-float32.md`）。
