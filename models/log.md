@@ -1,0 +1,4 @@
+# Directory Update Log
+
+## 2026-12-22
+* **Creation**: 收录 FlashOCCV2 鱼眼泊车定制版本 [flashoccv2+custom.fisheye.r1](/flashocc/flashoccv2+custom.fisheye.r1/metadata.json) 在 [Atlas 900 A3 / Ascend 910C](/flashocc/flashoccv2+custom.fisheye.r1/atlas-900-a3-ascend-910c/index.md) 的 7 条固定模板经验：训练 CPU 侧 3、训练 NPU 侧 3、推理 CPU 侧 1；推理 NPU 侧暂无独立条目。仅保留经验、metadata 与自动索引。

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "model": {
+    "slug": "flashocc",
+    "name": "FlashOCC"
+  },
+  "version": {
+    "slug": "flashoccv2+custom.fisheye.r1",
+    "official_release": false,
+    "upstream_version": "FlashOCCV2",
+    "custom_suffix": "custom.fisheye.r1",
+    "base_verified": true
+  },
+  "targets": {
+    "atlas-900-a3-ascend-910c": {
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
+      "documents": {
+        "training": {
+          "cpu-side": [
+            "atlas-900-a3-ascend-910c/training/cpu-side/mmcv-cuda0-literal-check-use-torchrun.md",
+            "atlas-900-a3-ascend-910c/training/cpu-side/hccl-control-plane-vs-data-plane-hccs-misdiagnosis.md",
+            "atlas-900-a3-ascend-910c/training/cpu-side/multinode-nfs-symlink-data-path-fix.md"
+          ],
+          "npu-side": [
+            "atlas-900-a3-ascend-910c/training/npu-side/bev-pool-v2-cuda-so-load-fail-ops-wrapper.md",
+            "atlas-900-a3-ascend-910c/training/npu-side/hccl-float64-allreduce.md",
+            "atlas-900-a3-ascend-910c/training/npu-side/hccl-allreduce-kdouble-ce-loss-cast-float32.md"
+          ]
+        },
+        "inference": {
+          "cpu-side": [
+            "atlas-900-a3-ascend-910c/inference/cpu-side/lock-eval-gt-and-sample-manifest-before-miou.md"
+          ],
+          "npu-side": []
+        }
+      }
+    }
+  }
+}

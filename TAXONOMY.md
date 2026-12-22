@@ -1,59 +1,54 @@
 # 知识分类与目录规范
 
-本文件定义 `models/` 下的稳定结构、版本命名、归属判断和元数据字段。规则服务于检索与复验，不追求把每个问题都塞进一个格子。
+本文件定义 `models/` 的目录、唯一内容模板和机器校验字段。本知识库面向 AI 检索与复用：**一条经验只回答一个明确问题，结构固定，不收录图片、长报告或重复的模型故事。**
 
 ## 1. 定位顺序
 
 ```text
-模型 → 版本 → 训练 / 推理 → CPU 侧 / NPU 侧
+模型 → 版本 → 硬件目标 → 训练 / 推理 → CPU 侧 / NPU 侧
 ```
 
-- **模型**：稳定的模型族或项目标识，例如 `flashocc`。同一模型族的不同版本放在同一目录下。
-- **版本**：可唯一标识模型基线的目录名。优先使用官方发布版本；定制模型使用第 2 节的派生版本号。
+- **模型**：稳定的模型族标识，例如 `flashocc`。
+- **版本**：可唯一标识模型基线的目录名。官方模型用官方版本；定制模型用第 2 节的派生版本号。
+- **硬件目标**：实际完成适配验证的硬件平台/加速器，例如 `atlas-900-a3-ascend-910c`。同一版本可在多个硬件目标上验证，每个目标独立目录。
 - **阶段**：只取 `training` 或 `inference`。
-- **侧**：只取 `cpu-side` 或 `npu-side`，表示经验的主要落点，不表示只有这一侧受影响。
+- **侧**：只取 `cpu-side` 或 `npu-side`，指经验的主要落点，不表示只有这一侧受影响。
 
 ## 2. 版本标识
 
 ### 2.1 官方版本
 
-直接使用官方发布的版本号或 tag；目录名使用小写 ASCII，保留官方原始写法到元数据。
+使用官方发布版本或 tag；目录名用小写 ASCII，官方原始写法保存在 metadata。
 
-- 官方版本为 `v1.2.0` → 目录 `v1.2.0/`。
-- 官方版本为 `FlashOCCV2` → 目录 `flashoccv2/`，元数据中的 `upstream_version` 仍写 `FlashOCCV2`。
-- 官方没有给出可用版本号时，不用仓库提交日期、论文日期或自造 `v0.1` 代替。
+- `v1.2.0` → 目录 `v1.2.0/`。
+- `FlashOCCV2` → 目录 `flashoccv2/`，`upstream_version` 仍写 `FlashOCCV2`。
+- 官方没有可用版本号时，不用提交日期、论文日期或自造 `v0.1` 代替。
 
 ### 2.2 定制派生版本
-
-定制模型使用：
 
 ```text
 <官方基线>+custom.<变体>.r<N>
 ```
 
 - `<官方基线>` 是已确认的官方版本目录名。
-- `custom` 明示这是派生基线，不是官方发布。
-- `<变体>` 使用小写 ASCII、数字、点、下划线或连字符描述已脱敏的变体，例如 `fisheye`；不得写客户名、内部项目代号或其他受限信息。
-- `r<N>` 是正整数修订号，从 `r1` 开始；仅当权重、结构、输入输出或关键预处理等**模型基线发生变化**时递增。只补文档、修链接或更新验证证据，不改变版本目录。
-- 不能把 CANN、PyTorch、torch_npu、驱动版本或硬件型号拼进模型版本。
+- `custom` 明示这是派生模型，不是官方发布。
+- `<变体>` 使用小写 ASCII、数字、点、下划线或连字符的脱敏名称，例如 `fisheye`；不得写客户名或内部代号。
+- `r<N>` 从 `r1` 开始，仅在权重、结构、输入输出或关键预处理等**模型基线变化**时递增；只改文档或补证据不升版本。
+- CANN、PyTorch、torch_npu、驱动版本或硬件型号不进入版本目录；硬件目标单独成层。
 
-示例：
+示例：FlashOCCV2 的鱼眼泊车定制第一版为：
 
 ```text
-flashoccv2+custom.fisheye.r1
-flashoccv2+custom.fisheye.r2
-v1.2.0+custom.lora.r1
+models/flashocc/flashoccv2+custom.fisheye.r1/
 ```
 
-只有确认该定制模型基于对应官方基线时才能使用官方前缀。若无法确认官方基线：
+只有确认基于对应官方基线时才能使用其前缀。无法确认时：
 
 ```text
 unversioned+custom.<变体>.r<N>
 ```
 
-例如 `unversioned+custom.fisheye.r1`。此时元数据必须记录 `upstream_version: null` 和 `base_verified: false`；不得把“参考了某官方模型的思路”写成“基于官方某版本”。
-
-目录名中的 `+` 是定制派生版本的保留分隔符，一个目录名最多出现一次。官方版本若本身含特殊字符，以原文保存在元数据，目录名使用经维护者确认的规范化标识。
+并在 metadata 写 `upstream_version: null`、`base_verified: false`；不得把“参考了某模型的思路”写成“基于官方某版本”。一个版本目录名最多出现一个 `+`。
 
 ## 3. 目录布局
 
@@ -65,120 +60,195 @@ models/
     ├── index.md
     └── <version-slug>/
         ├── index.md
-        ├── profile.md
         ├── metadata.json
-        ├── training/
-        │   ├── index.md
-        │   ├── cpu-side/
-        │   │   ├── index.md
-        │   │   └── <experience-slug>.md
-        │   └── npu-side/
-        │       ├── index.md
-        │       └── <experience-slug>.md
-        ├── inference/
-        │   ├── index.md
-        │   ├── cpu-side/
-        │   │   ├── index.md
-        │   │   └── <experience-slug>.md
-        │   └── npu-side/
-        │       ├── index.md
-        │       └── <experience-slug>.md
-        └── case-studies/
+        └── <hardware-target-slug>/
             ├── index.md
-            ├── <case-slug>.md
-            └── assets/
+            ├── training/
+            │   ├── index.md
+            │   ├── cpu-side/
+            │   │   ├── index.md
+            │   │   └── <experience-slug>.md
+            │   └── npu-side/
+            │       ├── index.md
+            │       └── <experience-slug>.md
+            └── inference/
+                ├── index.md
+                ├── cpu-side/
+                │   ├── index.md
+                │   └── <experience-slug>.md
+                └── npu-side/
+                    ├── index.md
+                    └── <experience-slug>.md
 ```
 
-- `index.md` 和 `log.md` 由知识库工具生成，通常不手工编辑。
-- 一个具体经验是一篇概念文档，**直接放入** `training` 或 `inference` 下的某一侧目录，不再加 `experiences` 中间层。
-- **没有 `host-advice` 类型或目录。** 原先可能按 host 汇总的建议拆分到具体经验：建议本身是关于哪一阶段、哪一侧的问题，就写到哪里。
-- `profile.md` 是版本级概况，`case-studies/` 是版本级共享的端到端案例。案例可引用多个叶子经验，不重复搬移其技术结论。
-- 一个跨侧问题只设一个**主侧**；另一侧的影响通过正文链接或案例关联，避免双份维护。
+- **唯一的内容文档类型是 `Experience`**，直接放叶子目录。没有 `Profile`、`Case Study`、`Host Advice` 文档类型。
+- **没有 `assets/`、`case-studies/` 或长迁移报告。** 图片、时间线、项目背景、流程方法不进入 AI 知识库；留在仓库外的原始归档。
+- 版本信息、官方基线、定制后缀、允许的硬件目标用小型 `metadata.json` 表达，不另写版本或硬件档案。
+- 硬件目标目录名使用小写 ASCII，表达可复现的平台/加速器；软件栈版本记录在各经验的 `stack_*` 字段。
+- 一个版本可以有多个硬件目标目录，各目标经验不能混写。
+- 一个跨侧问题只设一个**主侧**；其他侧的影响用文字或经验链接说明。
+- `index.md`、`log.md` 由 OKF 工具生成/维护，不手写经历摘要，避免第二份描述漂移。
 
-## 4. 四个叶子怎么选
+## 4. 四个叶子
 
 | 叶子 | 主要判断对象 | 典型问题 |
 |---|---|---|
-| `training/cpu-side` | 训练进程的宿主机/控制与数据供给 | DataLoader、内存、NFS 与数据路径、启动入口、模板参数校验、HCCL 控制面与拓扑选择 |
-| `training/npu-side` | 训练中的设备执行与数值 | 自定义算子/autograd、dtype 转换、HBM、HCCL 数据面、反向与损失尺度 |
-| `inference/cpu-side` | 推理/评估的数据与口径 | 权重和样本清单、GT 固定、预处理/后处理、评测脚本与汇总口径 |
-| `inference/npu-side` | 推理/评估中的设备执行 | NPU 算子路径、dtype/allocator、分布式评估集合通信、数值与性能偏差 |
+| `training/cpu-side` | 训练进程的宿主机/控制与数据供给 | DataLoader、NFS 与数据路径、启动入口、框架参数、HCCL 控制面与拓扑选择 |
+| `training/npu-side` | 训练中的设备执行与数值 | 自定义算子/autograd、dtype、HCCL 数据面、HBM、损失与训练数值 |
+| `inference/cpu-side` | 推理/评估的数据与口径 | 权重和样本清单、GT 版本、预处理/后处理、评估指标与统计口径 |
+| `inference/npu-side` | 推理/评估中的设备执行 | 推理算子路径、dtype/allocator、分布式评估集合通信、数值与性能偏差 |
 
-判断步骤：
+判断顺序：先确认是否模型基线差异 → 是否依赖硬件目标 → 训练还是推理/评估 → 直接执行点或主要根因在宿主机控制/数据/启动路径还是设备执行/算子/通信数据面。错误栈最先出现在哪侧不等于根因在哪侧。
 
-1. 问题是否只在模型基线、权重或输入/输出契约变化时需要重新记录？如果是，属于该版本。
-2. 问题发生在训练还是推理/评估？放在对应的 `training` / `inference`。
-3. 直接执行点或主要根因在宿主机控制/数据/启动路径，还是在设备执行/算子/通信数据面？据此选择 `cpu-side` / `npu-side`。
-4. 错误栈最先出现在哪侧不等于根因在哪侧；写清误判与最终主侧的依据。
+## 5. 唯一固定模板：Experience
 
-## 5. 文档类型
+### 5.1 frontmatter（字段固定，全部必填）
 
-| 类型 | 位置 | 作用 |
-|---|---|---|
-| `Model Version Profile` | `<version>/profile.md` | 版本概况、验证环境、关键结果、已知边界、文档导航 |
-| `Experience` | `<stage>/<side>/<slug>.md` | 一条可独立定位与复用的经验：现象、排查、根因、修复、验证、边界 |
-| `Case Study` | `<version>/case-studies/<slug>.md` | 端到端迁移/验证案例，串联多条经验和证据，保存损失/精度/性能图 |
+```yaml
+---
+type: Experience
+kind: <fix|optimization>
+id: <model>/<version>/<target>/<stage>/<side>/<experience-slug>
+title: <可检索的标题：对象 + 现象或根因>
+summary: <一句话：在什么条件下发生什么，如何解决>
+model: <model-slug>
+version: <version-slug>
+target: <hardware-target-slug>
+stage: <training|inference>
+side: <cpu-side|npu-side>
+category: <launcher|data|collective|operator|dtype|numerics|evaluation|performance|environment>
+status: <draft|reproduced|verified|deprecated>
+tags: [<tag>, <tag>]
+stack_npu: <硬件/数量/拓扑，或 unknown>
+stack_os: <OS/架构或 unknown>
+stack_python: <版本或 unknown>
+stack_cann: <版本或 unknown>
+stack_driver: <版本或 unknown>
+stack_torch: <版本或 unknown>
+stack_torch_npu: <版本或 unknown>
+stack_framework: <相关框架/扩展与版本，或 unknown>
+updated: YYYY-MM-DD
+---
+```
 
-不单设 `Host Advice`。通用背景或某个宿主机上的总结，如果值得保留，改写为对应阶段/侧的具体可复验经验，或者放在版本 profile 的验证环境与边界中。
+字段约束：
 
-## 6. 元数据约定
+- `id` 必须等于概念相对 `models/` 的路径去掉 `.md`；`model`、`version`、`target`、`stage`、`side` 必须与目录一致。
+- `kind` 固定词表：`fix`（错误修复、兼容规避或环境修复）或 `optimization`（性能、显存、启动耗时等效率改进）。调优经验常用 `category: performance`；`category` 与 `kind` 正交。
+- `category` 固定词表：`launcher`（启动/参数）、`data`（数据/存储/IO）、`collective`（集合通信/网络）、`operator`（算子/autograd）、`dtype`（dtype 提升/转换）、`numerics`（数值/精度/尺度）、`evaluation`（评测口径）、`performance`（吞吐/延迟/显存/启动优化）、`environment`（依赖/运行时环境）。
+- `status`：`draft` 线索未完成；`reproduced` 现象可重复；`verified` 有实测修复/规避与验证；`deprecated` 不再推荐。`verified` 不等于所有环境保证，也不自动等于本仓库独立复跑。
+- `tags` 为非空字符串列表；`updated` 为 `YYYY-MM-DD`。
+- 八个平铺键 `stack_npu`、`stack_os`、`stack_python`、`stack_cann`、`stack_driver`、`stack_torch`、`stack_torch_npu`、`stack_framework` 必须全部存在（使用平铺标量以兼容 OKF 的 YAML 子集）。归档没有记录的项写 `unknown`，不能省略或猜测；多组件版本可写在同一字符串。CANN/驱动/框架版本只在这里和正文出现，不进目录名。
+- 不设 `severity`、`domain`、`description`、`timestamp` 等冗余键；主题检索由 `category`、`tags`、`title`、`summary` 和路径完成。
 
-每个版本目录有 `metadata.json`，机器可读地列出该版本的全部概念与可选验证摘要。字段建议：
+### 5.2 正文（五个固定二级标题，顺序固定）
+
+```markdown
+## Context
+
+## Analysis
+
+## Change
+
+## Verification
+
+## Limits
+```
+
+- **Context**：场景、适用条件、工作负载与目标。对 `fix` 可写触发条件、出现阶段、可直接搜索的报错关键字（无报错时说明观察到的异常）；对 `optimization` 写清要优化的指标/工作负载，不强行编造“故障”。只留关键日志。
+- **Analysis**：`fix` 写机制、dtype/调用链、直接证据、已排除假设；`optimization` 写瓶颈定位、profiling/对照证据和优化依据。始终区分事实与推断。
+- **Change**：`fix` 写通过验证的最小修复或规避，`optimization` 写实际优化改动；包含准确命令、配置或代码骨架及取舍，多个替代方案可简短对比。
+- **Verification**：对照条件、样本/规模/口径、具体结果、证据级别（原始贡献者实测/独立复跑/尚未验证）。调优必须同时写正确性回归与同口径性能前后对比，不能只报更快或更省。
+- **Limits**：已验证范围、未验证版本/硬件/模式、失效条件、风险或回滚；可链接同目标的其他经验。
+- 正文不得出现其他 `##` 标题；代码块内的 `#` 注释不算标题。没有内容的项写“未验证/未记录”，不要删掉固定标题。
+- 一条经验只讲一个根因或一个修复/优化决策；出现两个独立问题时拆成两条，用相对链接互相引用。
+- 建议单条不超过约 150 行；长背景、长日志、完整时间线、图片和原始数据放仓库外。命令与数值必须能在原文证据中找到，不能编造。
+
+## 6. metadata.json
+
+每个版本目录一个，只记录模型、版本与允许的硬件目标及文档清单：
 
 ```json
 {
   "schema_version": 1,
-  "status": "draft",
   "model": {
     "slug": "flashocc",
     "name": "FlashOCC"
   },
   "version": {
-    "slug": "unversioned+custom.fisheye.r1",
-    "display": "unversioned+custom.fisheye.r1",
+    "slug": "flashoccv2+custom.fisheye.r1",
     "official_release": false,
-    "upstream_version": null,
+    "upstream_version": "FlashOCCV2",
     "custom_suffix": "custom.fisheye.r1",
-    "base_verified": false,
-    "version_note": "归档未提供可确认的官方基线；不得描述为官方 FlashOCC 发布版本。"
+    "base_verified": true
   },
-  "profile": "profile.md",
-  "documents": {
-    "training": {
-      "cpu-side": [],
-      "npu-side": []
-    },
-    "inference": {
-      "cpu-side": [],
-      "npu-side": []
-    },
-    "case_studies": []
+  "targets": {
+    "atlas-900-a3-ascend-910c": {
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
+      "documents": {
+        "training": { "cpu-side": [], "npu-side": [] },
+        "inference": { "cpu-side": [], "npu-side": [] }
+      }
+    }
   }
 }
 ```
 
-约定：
+- `model.slug` 等于模型目录名；`version.slug` 等于版本目录名。
+- `targets` 的键必须与版本目录下的硬件目标目录一一对应；每个目标必须有 `display` 和四个 `documents` 叶子键（缺少独立经验的叶子写空数组）。
+- 文档路径相对版本目录，必须为 `<target>/<stage>/<side>/<slug>.md`，存在且类型为 `Experience`。
+- 每篇经验只登记一次；`models/` 下所有非保留 Markdown 都必须登记。
+- 官方版本：`official_release: true`、`custom_suffix: null`、`upstream_version` 为官方原始版本、`base_verified: true`。
+- 定制版本：`official_release: false`，`custom_suffix` 等于目录 `+` 后部分；确认官方基线时 `upstream_version` 非空且 `base_verified: true`；`unversioned+custom.*` 必须 `upstream_version: null` 且 `base_verified: false`。
+- metadata 是事实登记，不放说明文章、报告路径、状态或自由备注。
 
-- 数组里是相对**版本目录**的文件路径，例如 `training/npu-side/hccl-allreduce-kdouble-ce-loss-cast-float32.md`。
-- 列出的文件必须存在且有 OKF 必备 frontmatter；`profile.md` 不得出现在叶子数组中。
-- 版本目录名必须等于 `version.slug`。
-- `official_release: true` 时 `custom_suffix: null`、`upstream_version` 为官方原始版本；`official_release: false` 时必须有 `custom_suffix`，并且 `upstream_version` 与 `base_verified` 必须诚实一致。
-- `status` 描述版本知识成熟度；每条经验有自己的证据状态，不得因为列入 metadata 就当作已验证。
-- 元数据只描述公开可复验信息，不包含客户、真实主机、账号、路径或凭据。
+## 7. 质量与演进
 
-## 7. 一份可发布经验的最低质量线
+1. 发布前检查：目录字段一致、模板固定、metadata 登记、所有相对链接可达、OKF 索引与日志一致、不含凭据/私有信息。
+2. `verified` 需要 `Verification` 中的实测依据；只做静态分析或引用他人结论要标明，不升格为已验证。
+3. 新增官方版本/定制版本/硬件目标分别新建对应目录；只改文档不升 `rN`。
+4. 移动或重命名通过单独结构 PR，更新全部入链与 metadata。
+5. 过时内容不静默删除：保留文件，`status: deprecated`，在 `Limits` 写替代版本或不再推荐原因。
+6. 原始图片、完整迁移报告、工作日志属于仓库外证据；如果其中独有的事实重要，应提炼为符合本模板的文字与验证数字，而不是把长文搬进 `models/`。
 
-1. 标题与摘要可被搜索，摘要说清“什么场景的什么问题”。
-2. 给出模型、版本、阶段、侧、问题域、状态和 `verified_stack`。
-3. 现象保留关键报错，但已按 [docs/EVIDENCE.md](docs/EVIDENCE.md) 脱敏。
-4. 分开写事实、假设、排除了什么、根因证据和实际修复。
-5. 有可复验步骤或判据；没有独立验证的内容明确标记，不能写成已验证。
-6. 所有相对链接与文件路径可解析；更新 metadata、OKF `index.md` 与追加式 `log.md`。
-7. 定制版本遵守第 2 节，不用自造官方版本、不把思路来源冒充代码基线。
+## 8. 禁止公开的信息（红线）
 
-## 8. 演进规则
+以下内容**不得进入公开仓库的任何文件、示例、测试数据、提交信息或 PR 描述**。自动检查只能拦截其中一部分，投稿者与评审人必须逐项人工确认。
 
-- 新增官方版本：新建对应版本目录，不影响旧版本。
-- 新增定制版本：确认官方基线后使用带后缀的新版本目录；基线变化才升 `rN`。
-- 移动/重命名：通过单独的结构 PR 完成，更新所有入链和 metadata。
-- 过时版本：不删除证据，在 profile/经验中标记 `deprecated` 或 `superseded` 并链接替代版本。
+### 8.1 凭据与秘密
+
+- 密码、口令、PIN、验证码、API key、access token、cookie、session、OAuth secret、webhook secret、签名 URL、带用户名/密码或 token 的连接串。
+- 私钥、证书、SSH key、`.env`、凭据配置文件、云账号访问密钥、许可证激活码。
+- 已撤销或已过期的凭据同样禁止；不要用“看起来是假”的 token 格式绕过检查。
+
+### 8.2 个人身份信息与隐私
+
+- 人名、真实姓名、昵称、工号、邮箱、手机号、即时通讯账号、住址、身份证件号、头像、签名及其他可识别个人的信息。
+- 真实日志、截图或提交中的用户名、终端提示符、个人目录（如 `/home/<name>`）、邮箱、机器归属人、设备序列号/MAC/资产编号。
+- 他人隐私或未经同意的聊天记录、会议信息、工单内容、内部联系人列表。
+
+### 8.3 依赖与代码仓库识别信息
+
+- 私有或内部依赖的仓库名、Git URL/SSH remote、包名、内部模块名、分支/tag/commit、私有 fork、submodule 地址、内部制品库或镜像仓库、内部依赖版本锁定文件。
+- 私有代码目录结构、内部 commit 信息、内部代码审查链接、私有 issue/PR、内部 CI 任务名、构建机、签名配置、代码所有者或客户定制分支。
+- 带凭据的仓库 URL、maven/nexus/artifactory 等内部坐标、私有 pip/conda/npm 源、内网镜像 tar 名、模型 checkpoint 的内部存储路径。
+- 对公开依赖只保留**复现所必需的公开包名与最小版本信息**；不写私有镜像、带签名的下载链接、贡献者私人信息或未获授权的代码/补丁。若一个依赖名本身会暴露内部项目，改用“内部自研 CUDA 扩展”这类脱敏描述，并说明无法公开复现的部分。
+
+### 8.4 内部基础设施与组织信息
+
+- 真实主机名、内网域名、内网 IPv4/IPv6、网卡/交换机/机架/集群/租户/Kubernetes namespace 名称、内部服务地址和未公开端口。
+- 真实路径中的组织名、共享盘名、工单号、Jira/内部 Wiki/知识库链接、内部文档标题、内部实验编号、镜像与容器名。
+- 客户名称、厂商/团队内部代号、项目代号、未公开产品路线图、合同、报价、营收、产能等商业信息。
+
+### 8.5 受限数据、模型与内容
+
+- 未获授权公开的模型权重、checkpoint、训练代码、数据集、样本图像、标注、GT 清单、tokenizer、日志、性能数据或评测结果。
+- 受 NDA、出口管制、内部保密制度或第三方许可证限制的内容；有版权或许可证的材料不得整段复制，只能按许可证给出必要引用。
+- 真实密钥、账号或隐藏配置的截图；即使裁剪/打码也可能残留在图片元数据、其他窗口或原始附件中，图片默认不入库。
+- 未修复漏洞的可利用细节、攻击脚本或会直接破坏生产系统的命令。
+
+### 8.6 安全写法
+
+- 用明确的占位符和与实际环境无关的示例，例如 `<HOST_MOUNT_POINT>`、`<CONTAINER_NAME>`、`<NFS_SERVER>:<NFS_EXPORT>`、`<BUSINESS_NET_IF>`；不要填真实值。
+- 硬件型号、公开软件名与版本（如 Ascend 910C、CANN 8.5.0、torch_npu 2.6.0）属于可公开的复现环境，可以保留；前提是版本本身不在受限名单内。
+- 不确定是否敏感时**先删除或替换并询问维护者**；不能以“已经脱敏”代替逐项核对。误提交后发现泄露，应先撤销/轮换凭据并限制可见性，再清理历史，不能只删除最新文件。
