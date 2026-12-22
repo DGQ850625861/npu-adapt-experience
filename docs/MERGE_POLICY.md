@@ -29,7 +29,7 @@
 
 - **只允许 Squash Merge**：仓库设置与 ruleset 都限制为 squash；一个 PR 在 `main` 上生成一个 Conventional Commit，PR 标题即合并提交标题，PR 描述作为扩展正文保留。
 - 关闭 Merge Commit 与 Rebase Merge，避免分叉历史与重复提交。
-- 合并后自动删除 head branch；合并前可启用 “Automatically delete head branches”。
+- 合并后**保留** head branch（仓库关闭了 “Automatically delete head branches”）；分支由作者或维护者按需手动删除。
 - 作者不能批准自己的 PR。当前只有一名维护者 `@ltluchao`，其本人 PR 使用上述 PR-only 单维护者例外；其他作者仍须获非作者批准。第二位有 Write 权限的评审人加入后，应及时移除该例外并恢复标准双人规则。
 - 自动合并保持关闭，直到治理 PR 明确开启条件；即使开启，也必须保留评审与必需检查。
 
@@ -44,7 +44,7 @@
 - [ ] 至少一个非作者批准；有新提交后重新确认。若作者是唯一维护者 `@ltluchao`，则确认检查全绿、对话已解决并在 PR 中说明使用单维护者例外。
 - [ ] 不包含凭据、真实内网信息、个人数据、未授权模型/数据/日志或无关大文件。
 - [ ] 经验正文不含任何隐藏超链接：无 Markdown 链接/图片、引用式链接、HTML 链接标签或 autolink；内部引用仅为反引号相对路径，外部来源为完整可见纯文本 URL 且必要、可信。
-- [ ] 使用 **Squash and merge**；合并后确认提交标题与内容符合预期，并删除分支。
+- [ ] 使用 **Squash and merge**；合并后确认提交标题与内容符合预期；head branch 默认保留，可事后手动删除。
 
 ## 4. 例外与恢复
 

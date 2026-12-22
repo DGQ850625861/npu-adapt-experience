@@ -59,7 +59,7 @@ stack_driver, stack_torch, stack_torch_npu, stack_framework, updated
 
 ## 治理
 
-- `main` 只接受 PR：至少 1 个非作者批准、必需检查通过、线性历史、Squash only、禁止强推/删除，自动合并关闭。
+- `main` 只接受 PR：至少 1 个非作者批准、必需检查通过、线性历史、Squash only、禁止强推/删除，自动合并关闭；合并后默认保留 head branch。
 - 必须通过 `Commit and PR policy` 与 `Validate knowledge base`；每个 PR 必须在描述中用 `Closes #N` / `Fixes #N` / `Resolves #N` / `Refs #N` 关联仓库内真实 issue（不能关联 PR 编号）。提交与 PR 规范见 [docs/COMMIT_CONVENTIONS.md](docs/COMMIT_CONVENTIONS.md)。
 - 当前唯一维护者 `@ltluchao` 使用临时的 PR-only 单维护者例外；第二位 Write 评审人加入后应移除。详见 [docs/MERGE_POLICY.md](docs/MERGE_POLICY.md)。
 - 内容校验器检查固定模板、字段、metadata、相对链接、OKF 索引与部分公开边界；投稿前必须逐项核对 [TAXONOMY.md 的禁止公开信息红线](TAXONOMY.md#8-禁止公开的信息红线)（凭据、人名/隐私、私有仓库与依赖、内网信息、客户信息、受限内容等）。贡献者须对证据、数字口径、脱敏和授权负责。
