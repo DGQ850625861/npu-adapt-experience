@@ -9,7 +9,7 @@
 - Ruleset **`Protect main: PR, policy, linear history`** 为 Active，目标是默认分支 `main`。
 - 只能通过 **Pull Request** 合入，禁止直接向 `main` 推送。
 - 至少 **1 个非作者批准**；有新提交时自动让旧批准失效，并要求最近一次可评审推送获得批准。
-- 必需状态检查 `Commit and PR policy` 必须为绿色；分支必须与最新 `main` 同步后才允许合并。
+- 必需状态检查 `Commit and PR policy` 与 `Validate knowledge base` 必须为绿色；分支必须与最新 `main` 同步后才允许合并。
 - 所有 PR 对话必须已解决。
 - 禁止 force push、禁止删除 `main`、要求线性历史。
 - **单维护者例外（临时）**：bypass list 仅包含用户 **`@ltluchao`**，模式为 `For pull requests only`。GitHub 不允许作者批准自己的 PR；在第二位评审人加入前，只有 `@ltluchao` 本人可以在确认所有必需检查为绿色、对话已解决并完成自查后，通过 PR 流程手动合并。其他用户、团队、App 和 `Repository admin` 角色均不在 bypass list。
@@ -21,9 +21,9 @@
 | 检查 | 作用 |
 |---|---|
 | `Commit and PR policy` | PR 标题、PR 内每个提交及 `main` 推送提交必须符合 [COMMIT_CONVENTIONS.md](COMMIT_CONVENTIONS.md) |
-| `Validate knowledge base` | 内容落地后启用：校验目录/元数据/链接/OKF v0.1 |
+| `Validate knowledge base` | 校验固定模板、metadata、相对链接、OKF v0.1 与部分公开边界，已设为必需检查 |
 
-> 仓库初始化时先启用提交规范门禁；内容校验工作流随正式内容 PR 一起合并，届时必须把它加入 `main` 的必需状态检查。这里不把尚未上线的检查说成已经生效。按仓库初始化计划，这一阶段只推送了治理基线，业务内容与 `Validate knowledge base` 尚未上线。
+> 内容校验工作流已随 FlashOCC 首批内容合并，并与提交规范检查一起设为 `main` 必需状态检查。
 
 ## 2. 合并方式
 
