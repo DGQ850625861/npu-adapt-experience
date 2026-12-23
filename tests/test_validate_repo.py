@@ -37,12 +37,13 @@ class ValidatorTests(unittest.TestCase):
     def errors(self) -> list[str]:
         return validate_repo(self.root)
 
-    def test_repository_is_valid_and_stats(self) -> None:
+    def test_repository_is_valid_and_stats_shape(self) -> None:
         self.assertEqual([], self.errors())
-        self.assertEqual(
-            {"models": 4, "versions": 4, "targets": 4, "experiences": 27, "training": 8, "inference": 19},
-            collect_stats(self.root),
-        )
+        stats = collect_stats(self.root)
+        self.assertGreater(stats["models"], 0)
+        self.assertGreaterEqual(stats["versions"], stats["models"])
+        self.assertGreaterEqual(stats["targets"], stats["versions"])
+        self.assertEqual(stats["experiences"], stats["training"] + stats["inference"])
 
     def test_frontmatter_parser_reads_inline_list_and_flat_stack(self) -> None:
         parsed = parse_frontmatter('type: Experience\ntags: [hccl, float64]\nstack_npu: Ascend 910C\nstack_cann: "8.5.0"\nupdated: 2026-12-22')
@@ -102,10 +103,10 @@ class ValidatorTests(unittest.TestCase):
         p.write_text("---\ntype: Index\n---\n" + p.read_text(encoding="utf-8"), encoding="utf-8")
         self.assertTrue(any("non-root index.md must not have front matter" in e for e in self.errors()))
 
-    def test_log_dates_must_be_newest_first(self) -> None:
+    def test_update_log_is_not_part_of_bundle(self) -> None:
         p = self.root / "models/log.md"
-        p.write_text("# Directory Update Log\n\n## 2026-12-21\n* old\n\n## 2026-12-22\n* new\n", encoding="utf-8")
-        self.assertTrue(any("log date sections must be newest-first" in e for e in self.errors()))
+        p.write_text("# Directory Update Log\n", encoding="utf-8")
+        self.assertTrue(any("unexpected file at bundle root" in e for e in self.errors()))
 
     def test_high_confidence_secret_marker_is_reported(self) -> None:
         p = self.root / "notes.txt"

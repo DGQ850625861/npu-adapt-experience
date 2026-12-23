@@ -493,14 +493,6 @@ def check_okf(root: Path) -> list[str]:
                 errs.append(f"{label}: non-root index.md must not have front matter")
             if not body.strip():
                 errs.append(f"{label}: index.md body is empty")
-        elif p.name == "log.md":
-            if fm is not None:
-                errs.append(f"{label}: log.md must not have front matter")
-            dates = [m.group(1).strip() for line in text.splitlines() if (m := re.match(r"^##\s+(.*)$", line))]
-            if any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) for d in dates):
-                errs.append(f"{label}: log date heading is not YYYY-MM-DD")
-            elif dates != sorted(dates, reverse=True):
-                errs.append(f"{label}: log date sections must be newest-first")
         else:
             fields = parse_frontmatter(fm) if fm is not None else {}
             if not meaningful(fields.get("type")):
@@ -545,10 +537,9 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
     models = root_path / "models"
     if not models.is_dir():
         return errs + ["models/: missing OKF bundle root"]
-    for name in ("index.md", "log.md"):
-        if not (models / name).is_file():
-            errs.append(f"models/{name}: missing")
-    allowed_root = {"index.md", "log.md"}
+    if not (models / "index.md").is_file():
+        errs.append("models/index.md: missing")
+    allowed_root = {"index.md"}
     for p in models.iterdir():
         if p.is_file() and p.name not in allowed_root:
             errs.append(f"{display(p, root_path)}: unexpected file at bundle root")

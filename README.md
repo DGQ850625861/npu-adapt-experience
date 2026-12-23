@@ -26,7 +26,7 @@ models/
             └── inference/{cpu-side,npu-side}/
 ```
 
-**只有一种内容文档：`Experience`。** 不设 `host-advice`、`profile.md`、`case-studies/`、`assets/` 或长迁移报告。图片、时间线、完整日志和长背景留在仓库外原始归档；`index.md`、`log.md` 由 OKF 工具自动维护。
+**只有一种内容文档：`Experience`。** 不设 `host-advice`、`profile.md`、`case-studies/`、`assets/` 或长迁移报告。图片、时间线、完整日志和长背景留在仓库外原始归档；`index.md` 由 OKF 工具自动维护，不再要求逐条维护仓库级更新日志。
 
 ## 版本与模板
 
