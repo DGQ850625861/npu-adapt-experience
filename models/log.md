@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-23
+* **Creation**: 收录 Flora v1 的 [某版自研 WGO 评测 IoU/吸附/匹配偏差让 F1 虚高，改归档官方脚本并同时标清四种聚合口径](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/official-wgo-eval-protocol-and-aggregate-labels.md) 经验（fix/verified）。
 * **Creation**: 收录 Flora v1 的 [标注角色切换加载 OOM：gc/empty_cache 未恢复，exit 42 交 supervisor 新进程重启](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/role-switch-oom-exit42-supervisor-restart.md) 经验（fix/verified）。
 * **Creation**: 收录 Flora v1 的 [Rewarder 预取 prepare 抛异常后仍补投下一集，避免后续任务级联 KeyError](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/prefetch-future-failure-does-not-cancel-remaining-jobs.md) 经验（fix/verified）。
 * **Creation**: 收录 Flora v1 的 [Rewarder terminal 只量化 192 个 MLP Linear：HBM 51→35 GiB，单集 job_s 约降 7%](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/terminal-w8a8-mlp-quantization-for-memory-and-latency.md) 经验（optimization/verified）。
