@@ -7,3 +7,4 @@
 * [Rewarder 预取 prepare 抛异常后仍补投下一集，避免后续任务级联 KeyError](prefetch-future-failure-does-not-cancel-remaining-jobs.md)
 * [Rewarder 多 die 并行选择：整模型放得下时用数据并行提吞吐，PP2×2 仅作 4 相机 rubric 的容量探针](rewarder-parallelism-pipeline-capacity-data-parallel-throughput.md)
 * [Rewarder rubric 的 --no-thinking opt-in：单集 job_s 401→6.2 s，10/10 可解析但仅 7/10 同分](rubric-no-thinking-decode-and-parser-fallback.md)
+* [Captioner 错峰角色切换限制并发加载，8 die 从 35.45 降到 28.75 min，但收益不能全归错峰](stagger-captioner-role-switches-with-max-caption-dies.md)
