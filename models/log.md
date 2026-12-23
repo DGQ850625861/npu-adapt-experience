@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-23
+* **Creation**: 收录 Flora v1 的 [Rewarder dense 开启 W8A8 后 5/5 输出漂移，过程奖励保持 bf16、不要沿用 terminal 量化](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/dense-reward-w8a8-output-drift-keep-bf16.md) 经验（fix/reproduced）。
 * **Creation**: 收录 Flora v1 的 [FLA 读不到 192 KiB UB 而回退 64 KiB，显式告知容量后单算子 20.4→12.2 ms](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/fla-ub-capacity-override-avoids-64kib-fallback.md) 经验（optimization/reproduced）。
 * **Creation**: 收录 Flora v1 的 [某版自研 WGO 评测 IoU/吸附/匹配偏差让 F1 虚高，改归档官方脚本并同时标清四种聚合口径](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/official-wgo-eval-protocol-and-aggregate-labels.md) 经验（fix/verified）。
 * **Creation**: 收录 Flora v1 的 [标注角色切换加载 OOM：gc/empty_cache 未恢复，exit 42 交 supervisor 新进程重启](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/role-switch-oom-exit42-supervisor-restart.md) 经验（fix/verified）。
