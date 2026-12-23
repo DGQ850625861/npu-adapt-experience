@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-23
+* **Creation**: 收录 Flora v1 的 [Captioner 内存帧直传跳过临时 PNG 往返，静态 4+4 非同窗观测 30.12→27.32 min](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/in-memory-frames-bypass-intermediate-png.md) 经验（optimization/reproduced）。
 * **Creation**: 收录 Flora v1 的 [Captioner 错峰角色切换限制并发加载，8 die 从 35.45 降到 28.75 min，但收益不能全归错峰](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/stagger-captioner-role-switches-with-max-caption-dies.md) 经验（optimization/reproduced）。
 * **Creation**: 收录 Flora v1 的 [标注中间 PNG 无损压缩级别 6→1，128 帧编码 68.26→16.48 s、8 die 端到端 39.95→35.45 min](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/png-lossless-level-6-to-1-for-intermediate-frames.md) 经验（optimization/reproduced）。
 * **Creation**: 收录 Flora v1 的 [Rewarder rubric 的 --no-thinking opt-in：单集 job_s 401→6.2 s，10/10 可解析但仅 7/10 同分](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/rubric-no-thinking-decode-and-parser-fallback.md) 经验（optimization/reproduced）。

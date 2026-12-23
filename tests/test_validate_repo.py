@@ -40,7 +40,7 @@ class ValidatorTests(unittest.TestCase):
     def test_repository_is_valid_and_stats(self) -> None:
         self.assertEqual([], self.errors())
         self.assertEqual(
-            {"models": 3, "versions": 3, "targets": 3, "experiences": 23, "training": 8, "inference": 15},
+            {"models": 3, "versions": 3, "targets": 3, "experiences": 24, "training": 8, "inference": 16},
             collect_stats(self.root),
         )
 
