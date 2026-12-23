@@ -2,4 +2,4 @@
 
 # Concepts
 
-<!-- no concepts directly in this directory yet -->
+* [bf16 前向跨平台残差口径（固定噪声 L1 3.55e-3）](bf16-operator-residual-criteria.md)
