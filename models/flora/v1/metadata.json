@@ -20,7 +20,9 @@
           "npu-side": []
         },
         "inference": {
-          "cpu-side": [],
+          "cpu-side": [
+            "atlas-900-a3-ascend-910c/inference/cpu-side/prefetch-future-failure-does-not-cancel-remaining-jobs.md"
+          ],
           "npu-side": [
             "atlas-900-a3-ascend-910c/inference/npu-side/gdn-forward-substitution-for-slow-triangular-solve.md",
             "atlas-900-a3-ascend-910c/inference/npu-side/fla-triton-approximate-gdn-kernel.md",
