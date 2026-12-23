@@ -65,6 +65,12 @@ stack_driver, stack_torch, stack_torch_npu, stack_framework, updated
 - 内容校验器检查固定模板、字段、metadata、相对链接、OKF 索引与部分公开边界；投稿前必须逐项核对 [TAXONOMY.md 的禁止公开信息红线](TAXONOMY.md#8-禁止公开的信息红线)（凭据、人名/隐私、私有仓库与依赖、内网信息、客户信息、受限内容等）。贡献者须对证据、数字口径、脱敏和授权负责。
 - **经验正文禁止隐藏超链接**：不得使用 Markdown 链接/图片、引用式链接、原始 HTML 链接标签或 autolink；内部引用写成反引号里的相对路径，外部来源只能是完整可见的纯文本 URL。校验器会强制拒绝违规写法。
 
+## 交流群
+
+欢迎扫码加入飞书「npu适配经验沟通群」，交流 NPU 适配问题、分享实践或讨论投稿。入群后请遵守 [CONTRIBUTING.md](CONTRIBUTING.md) 的内容与行为要求，不发布他人隐私或受限资料。
+
+![npu适配经验沟通群飞书二维码](assets/community/feishu-group.jpg)
+
 ## 许可与声明
 
 本仓库采用 [Apache License 2.0](LICENSE)，版权与第三方名称说明见 [NOTICE](NOTICE)。本项目是社区经验整理，不是华为、昇腾或其他厂商的官方文档、兼容性认证或支持渠道；提及 FlashOCC、CANN、torch_npu、mx_driving 等名称不表示赞助或关联。示例命令可能改变系统状态，请先阅读并在隔离环境备份验证。
