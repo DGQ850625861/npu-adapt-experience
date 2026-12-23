@@ -28,7 +28,8 @@
             "atlas-900-a3-ascend-910c/inference/cpu-side/png-lossless-level-6-to-1-for-intermediate-frames.md",
             "atlas-900-a3-ascend-910c/inference/cpu-side/stagger-captioner-role-switches-with-max-caption-dies.md",
             "atlas-900-a3-ascend-910c/inference/cpu-side/in-memory-frames-bypass-intermediate-png.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/queue-depth-feedback-dynamic-role-scheduling.md"
+            "atlas-900-a3-ascend-910c/inference/cpu-side/queue-depth-feedback-dynamic-role-scheduling.md",
+            "atlas-900-a3-ascend-910c/inference/cpu-side/lpt-cost-aware-sharding-for-rewarder-batches.md"
           ],
           "npu-side": [
             "atlas-900-a3-ascend-910c/inference/npu-side/gdn-forward-substitution-for-slow-triangular-solve.md",
