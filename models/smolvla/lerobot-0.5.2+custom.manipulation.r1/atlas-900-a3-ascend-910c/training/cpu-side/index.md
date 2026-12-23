@@ -2,4 +2,4 @@
 
 # Concepts
 
-<!-- no concepts directly in this directory yet -->
+* [CUDA 专属旋钮需加可用性护栏，设备选择需补 npu 分支](cuda-only-knobs-guard-npu.md)
