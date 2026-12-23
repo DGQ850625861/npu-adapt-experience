@@ -23,7 +23,8 @@
           "cpu-side": [
             "atlas-900-a3-ascend-910c/inference/cpu-side/prefetch-future-failure-does-not-cancel-remaining-jobs.md",
             "atlas-900-a3-ascend-910c/inference/cpu-side/official-wgo-eval-protocol-and-aggregate-labels.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/rewarder-parallelism-pipeline-capacity-data-parallel-throughput.md"
+            "atlas-900-a3-ascend-910c/inference/cpu-side/rewarder-parallelism-pipeline-capacity-data-parallel-throughput.md",
+            "atlas-900-a3-ascend-910c/inference/cpu-side/rubric-no-thinking-decode-and-parser-fallback.md"
           ],
           "npu-side": [
             "atlas-900-a3-ascend-910c/inference/npu-side/gdn-forward-substitution-for-slow-triangular-solve.md",

@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-23
+* **Creation**: 收录 Flora v1 的 [Rewarder rubric 的 --no-thinking opt-in：单集 job_s 401→6.2 s，10/10 可解析但仅 7/10 同分](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/rubric-no-thinking-decode-and-parser-fallback.md) 经验（optimization/reproduced）。
 * **Creation**: 收录 Flora v1 的 [Rewarder 多 die 并行选择：整模型放得下时用数据并行提吞吐，PP2×2 仅作 4 相机 rubric 的容量探针](/flora/v1/atlas-900-a3-ascend-910c/inference/cpu-side/rewarder-parallelism-pipeline-capacity-data-parallel-throughput.md) 经验（optimization/reproduced）。
 * **Creation**: 收录 Flora v1 的 [Rewarder dense 开启 W8A8 后 5/5 输出漂移，过程奖励保持 bf16、不要沿用 terminal 量化](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/dense-reward-w8a8-output-drift-keep-bf16.md) 经验（fix/reproduced）。
 * **Creation**: 收录 Flora v1 的 [FLA 读不到 192 KiB UB 而回退 64 KiB，显式告知容量后单算子 20.4→12.2 ms](/flora/v1/atlas-900-a3-ascend-910c/inference/npu-side/fla-ub-capacity-override-avoids-64kib-fallback.md) 经验（optimization/reproduced）。
