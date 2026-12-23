@@ -5,10 +5,9 @@
 **硬性收录范围：只接受真实 NPU 适配过程中实际遇到的问题（`kind: fix`），或有基线、有实测、有正确性回归的优化点（`kind: optimization`）。** 通用教程、论文笔记、新闻、泛泛最佳实践、未经实测的优化点子等一律禁止提交；详情见 [TAXONOMY.md 的收录范围](TAXONOMY.md#0-收录范围硬性准入)。
 
 - 仓库：[npu-adapt/npu-adapt-experience](https://github.com/npu-adapt/npu-adapt-experience)
-- 当前阶段：首批可复验经验（FlashOCCV2 鱼眼泊车定制）
 - 许可：[Apache License 2.0](LICENSE)
 
-首批内容位于 `flashocc/flashoccv2+custom.fisheye.r1/atlas-900-a3-ascend-910c/`：7 条 `Experience`（训练 CPU 侧 3、训练 NPU 侧 3、推理 CPU 侧 1；推理 NPU 侧暂无独立条目），以及一个小型 `metadata.json`。归档中的 `verified` 表示原始贡献者有实测，不代表本仓库独立复跑。
+经验中的 `verified` 表示原始贡献者有实测依据，不代表本仓库独立复跑。
 
 ## 怎么定位
 
