@@ -159,6 +159,153 @@ class ValidatorTests(unittest.TestCase):
             f.write("\n参考：https://example.com/public-documentation\n相关路径：`../npu-side/example.md`\n")
         self.assertEqual([], self.errors())
 
+    def test_titled_inline_links_use_destination_only(self) -> None:
+        path = self.root / "models/index.md"
+        path.write_text(
+            path.read_text(encoding="utf-8")
+            + "\n"
+            + "\n".join(
+                [
+                    '* [double](flashocc/ "model")',
+                    "* [single](flashocc/ 'model')",
+                    "* [paren](flashocc/ (model))",
+                    '* [angle](<flashocc/> "model")',
+                    '* [root](/flashocc/ "model")',
+                    '* [fragment](flashocc/index.md#section "title")',
+                    '* [web](https://example.com/docs "title")',
+                    "* [secure](http://example.com/docs 'title')",
+                    '* [mail](mailto:local-user "title")',
+                    "* [hash](#section (title))",
+                    "* [spaced bare](no such file.md)",
+                    "`[code](does-not-exist.md)`",
+                    '* [missing double](no-such-dir/ "gone")',
+                    "* [missing single](no-such-file.md 'gone')",
+                    "* [missing angle](<no-such file.md>)",
+                    '* [missing root](/no-such.md "gone")',
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
+        self.assertEqual(
+            [
+                "models/index.md: broken local link 'no-such-dir/'",
+                "models/index.md: broken local link 'no-such-file.md'",
+                "models/index.md: broken local link 'no-such file.md'",
+                "models/index.md: broken local link '/no-such.md'",
+            ],
+            self.errors(),
+        )
+
+    def test_reference_definitions_are_checked(self) -> None:
+        path = self.root / "models/index.md"
+        path.write_text(
+            path.read_text(encoding="utf-8")
+            + "\n"
+            + "\n".join(
+                [
+                    "* [missing][m]",
+                    "* [present][Ok]",
+                    '[m]: does-not-exist.md "missing title"',
+                    "[Ok]: flashocc/",
+                    "[my id]: does-not-exist-label.md 'gone'",
+                    "[CASE]: does-not-exist-case.md (gone)",
+                    "[web]: https://example.com/docs",
+                    "[plain]: http://example.com/docs",
+                    "[mail]: mailto:local-user",
+                    "[anchor]: #local",
+                    '[spaced]: <flashocc/index.md> "title"',
+                    "   [three]: does-not-exist-three.md",
+                    "See the note: does-not-exist-prose.md is prose",
+                    "[prose]: this is not a path: does-not-exist-prose.md",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
+        self.assertEqual(
+            [
+                "models/index.md: broken local link 'does-not-exist.md'",
+                "models/index.md: broken local link 'does-not-exist-label.md'",
+                "models/index.md: broken local link 'does-not-exist-case.md'",
+                "models/index.md: broken local link 'does-not-exist-three.md'",
+            ],
+            self.errors(),
+        )
+
+    def test_reference_definitions_in_fence_or_comment_are_ignored(self) -> None:
+        path = self.root / "models/index.md"
+        path.write_text(
+            path.read_text(encoding="utf-8")
+            + "\n"
+            + "\n".join(
+                [
+                    "```markdown",
+                    "[fenced]: does-not-exist.md",
+                    "```",
+                    "~~~text",
+                    '[tilde]: does-not-exist.md "title"',
+                    "~~~",
+                    "<!--",
+                    "[html]: does-not-exist.md",
+                    "-->",
+                    '<!-- [html-inline]: does-not-exist.md "x" -->',
+                    "`[code]: does-not-exist.md`",
+                    "    [four]: does-not-exist.md",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
+        self.assertEqual([], self.errors())
+
+    def test_experience_headings_skip_fences_and_html_comments(self) -> None:
+        path = self.root / EXAMPLE
+        original = path.read_text(encoding="utf-8")
+        prepends = {
+            "tilde fence": "~~~text\n## fake heading in tilde fence\n~~~\n\n",
+            "short tilde closer": "~~~~\n## fake heading in tilde fence\n~~~\n## still inside fence\n~~~~\n\n",
+            "backtick fence": "```python\n## fake heading in backtick fence\n```\n\n",
+            "tilde does not close backticks": "```\n## fake heading in backtick fence\n~~~\n## still inside backtick fence\n```\n\n",
+            "multiline comment": "<!--\n## commented heading\n-->\n\n",
+            "single-line comment": "<!-- ## commented heading -->\n\n",
+            "fence inside comment": "<!--\n~~~\n## commented heading\n-->\n\n",
+        }
+        for label, block in prepends.items():
+            with self.subTest(label=label):
+                path.write_text(
+                    original.replace("## Limits", block + "## Limits", 1),
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                self.assertEqual([], self.errors())
+        with self.subTest(label="comment splits heading text"):
+            path.write_text(
+                original.replace("## Limits", "## Lim<!-- commented heading -->its", 1),
+                encoding="utf-8",
+                newline="\n",
+            )
+            self.assertEqual([], self.errors())
+        with self.subTest(label="trailing comment keeps heading"):
+            path.write_text(
+                original.replace("## Limits", "## Limits <!-- ## commented heading -->", 1),
+                encoding="utf-8",
+                newline="\n",
+            )
+            self.assertEqual([], self.errors())
+
+    def test_extra_experience_heading_is_rejected(self) -> None:
+        self.edit(EXAMPLE, "## Limits", "## Limits\n\n## Extra")
+        self.assertTrue(any("headings must be exactly" in e for e in self.errors()))
+
+    def test_html_comment_does_not_hide_forbidden_hyperlink(self) -> None:
+        with (self.root / EXAMPLE).open("a", encoding="utf-8") as f:
+            f.write("\n<!-- [click](https://example.com/page) -->\n")
+        self.assertTrue(any("hidden hyperlink is forbidden" in e for e in self.errors()))
+
 
 if __name__ == "__main__":
     unittest.main()

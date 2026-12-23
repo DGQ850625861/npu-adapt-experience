@@ -10,7 +10,7 @@ import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 from urllib.parse import unquote
 
 STACK_KEYS = ("npu", "os", "python", "cann", "driver", "torch", "torch_npu", "framework")
@@ -146,24 +146,91 @@ HIDDEN_LINK_PATTERNS = (
     ("angle-bracket autolink", re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]+>")),
     ("raw HTML link/embed tag", re.compile(r"(?i)<\s*/?\s*(?:a|img|iframe|object|embed|form|link|meta|base|svg|video|audio|source|script)\b[^>]*>")),
 )
+_FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+_CODE_SPAN_RE = re.compile(r"(`+)(.+?)\1")
+_INLINE_OPEN_RE = re.compile(r"!?\[[^\]\n]*\]\(")
+_REF_DEF_RE = re.compile(r"^[ ]{0,3}\[([^\]\n]+)\]:[ \t]*(.*)$")
+_SKIP_LINK_PREFIXES = ("http://", "https://", "mailto:", "#")
+_TITLE_OPENERS = "\"'("
+
+
+def _strip_code_spans(line: str) -> str:
+    return _CODE_SPAN_RE.sub("", line)
+
+
+def _code_span_end(line: str, index: int) -> int | None:
+    if index >= len(line) or line[index] != "`":
+        return None
+    match = _CODE_SPAN_RE.match(line, index)
+    return None if match is None else match.end()
+
+
+def _strip_html_comments(line: str, in_comment: bool) -> tuple[str, bool]:
+    """Drop <!-- ... --> regions. Code spans stay literal unless a comment is already open."""
+    parts: list[str] = []
+    index = 0
+    length = len(line)
+    while index < length:
+        if in_comment:
+            end = line.find("-->", index)
+            if end == -1:
+                return "".join(parts), True
+            in_comment = False
+            index = end + 3
+            continue
+        span_end = _code_span_end(line, index)
+        if span_end is not None:
+            parts.append(line[index:span_end])
+            index = span_end
+            continue
+        if line.startswith("<!--", index):
+            in_comment = True
+            index += 4
+            continue
+        parts.append(line[index])
+        index += 1
+    return "".join(parts), in_comment
+
+
+def iter_visible_markdown(
+    text: str,
+    *,
+    hide_html_comments: bool = True,
+    strip_code_spans: bool = True,
+) -> Iterator[str]:
+    """Yield prose lines outside fenced code blocks.
+
+    Opening and closing fences must use the same character. A closer counts only
+    when its marker startswith the opener, so it is at least as long. HTML
+    comments may span lines; text on the same line before and after a comment is
+    kept. Inline code spans are removed when strip_code_spans is set.
+    """
+    fence: str | None = None
+    in_comment = False
+    for line in text.splitlines():
+        if not in_comment:
+            marker_match = _FENCE_RE.match(line)
+            if marker_match:
+                marker = marker_match.group(1)
+                if fence is None:
+                    fence = marker[0] * len(marker)
+                elif marker.startswith(fence):
+                    fence = None
+                continue
+            if fence is not None:
+                continue
+        if hide_html_comments:
+            line, in_comment = _strip_html_comments(line, in_comment)
+        if strip_code_spans:
+            line = _strip_code_spans(line)
+        if line:
+            yield line
 
 
 def check_hidden_links(body: str) -> list[str]:
     """Reject rendered link/image syntax in experience prose; code examples are ignored."""
     problems: list[str] = []
-    fence: str | None = None
-    for line in body.splitlines():
-        marker_match = re.match(r"^\s*(`{3,}|~{3,})", line)
-        if marker_match:
-            marker = marker_match.group(1)
-            if fence is None:
-                fence = marker[0] * len(marker)
-            elif marker.startswith(fence):
-                fence = None
-            continue
-        if fence is not None:
-            continue
-        prose = re.sub(r"(`+)(.+?)\1", "", line)
+    for prose in iter_visible_markdown(body, hide_html_comments=False):
         for description, pattern in HIDDEN_LINK_PATTERNS:
             if pattern.search(prose):
                 problems.append(f"hidden hyperlink is forbidden in Experience body: {description}")
@@ -216,11 +283,8 @@ def check_experience(path: Path, root: Path, version_dir: Path, target: str, sta
         except ValueError:
             errs.append(f"{label}: updated is not a real date")
     headings: list[str] = []
-    in_fence = False
-    for line in body.splitlines():
-        if line.strip().startswith("```"):
-            in_fence = not in_fence
-        elif not in_fence and line.startswith("## "):
+    for line in iter_visible_markdown(body, strip_code_spans=False):
+        if line.startswith("## "):
             headings.append(line[3:].strip())
     if headings != SECTIONS:
         errs.append(f"{label}: headings must be exactly {SECTIONS} in order; got {headings}")
@@ -231,37 +295,181 @@ def check_experience(path: Path, root: Path, version_dir: Path, target: str, sta
     return errs
 
 
+def _skip_ws(text: str, index: int) -> int:
+    while index < len(text) and text[index] in " \t":
+        index += 1
+    return index
+
+
+def _parse_angle_dest(text: str, index: int) -> tuple[str, int] | None:
+    chars: list[str] = []
+    cursor = index + 1
+    while cursor < len(text):
+        char = text[cursor]
+        if char == "\\" and cursor + 1 < len(text):
+            chars.append("\\")
+            chars.append(text[cursor + 1])
+            cursor += 2
+            continue
+        if char == ">":
+            return "".join(chars), cursor + 1
+        if char == "<":
+            return None
+        chars.append(char)
+        cursor += 1
+    return None
+
+
+def _parse_bare_dest(text: str, index: int) -> tuple[str, int] | None:
+    """CommonMark bare destination: no spaces, parentheses only when balanced or escaped."""
+    chars: list[str] = []
+    depth = 0
+    cursor = index
+    while cursor < len(text):
+        char = text[cursor]
+        if char in " \t" or ord(char) < 32:
+            break
+        if char == "\\" and cursor + 1 < len(text):
+            chars.append("\\")
+            chars.append(text[cursor + 1])
+            cursor += 2
+            continue
+        if char == "(":
+            depth += 1
+            chars.append(char)
+        elif char == ")":
+            if depth == 0:
+                break
+            depth -= 1
+            chars.append(char)
+        else:
+            chars.append(char)
+        cursor += 1
+    if not chars or depth != 0:
+        return None
+    return "".join(chars), cursor
+
+
+def _parse_destination(text: str, index: int) -> tuple[str, int] | None:
+    index = _skip_ws(text, index)
+    if index >= len(text):
+        return None
+    if text[index] == "<":
+        return _parse_angle_dest(text, index)
+    if text[index] == ")":
+        return "", index
+    return _parse_bare_dest(text, index)
+
+
+def _parse_title(text: str, index: int) -> int | None:
+    closer = ")" if text[index] == "(" else text[index]
+    cursor = index + 1
+    while cursor < len(text):
+        if text[cursor] == "\\" and cursor + 1 < len(text):
+            cursor += 2
+            continue
+        if text[cursor] == closer:
+            return cursor + 1
+        cursor += 1
+    return None
+
+
+def _read_dest_and_title(text: str, index: int) -> tuple[str, int] | None:
+    """Parse a destination plus an optional quoted or parenthesized title."""
+    parsed = _parse_destination(text, index)
+    if parsed is None:
+        return None
+    dest, cursor = parsed
+    after_ws = _skip_ws(text, cursor)
+    if after_ws < len(text) and text[after_ws] in _TITLE_OPENERS and after_ws > cursor:
+        title_end = _parse_title(text, after_ws)
+        if title_end is None:
+            return None
+        return dest, title_end
+    return dest, after_ws
+
+
+def _parse_inline_link(text: str, index: int) -> tuple[str, int] | None:
+    parsed = _read_dest_and_title(text, index)
+    if parsed is None:
+        return None
+    dest, cursor = parsed
+    cursor = _skip_ws(text, cursor)
+    if cursor >= len(text) or text[cursor] != ")":
+        return None
+    return dest, cursor + 1
+
+
+def _inline_destinations(line: str) -> list[str]:
+    destinations: list[str] = []
+    pos = 0
+    while True:
+        match = _INLINE_OPEN_RE.search(line, pos)
+        if match is None:
+            return destinations
+        parsed = _parse_inline_link(line, match.end())
+        if parsed is None:
+            pos = match.end()
+            continue
+        dest, end = parsed
+        destinations.append(dest)
+        pos = end
+
+
+def _reference_destination(line: str) -> str | None:
+    """Return a reference definition's destination, or None when the line is not one.
+
+    The label may use any case (CommonMark compares labels case-insensitively).
+    At most three leading spaces are allowed. A colon in ordinary prose does not
+    match: after the label there must be a real destination and an optional title.
+    """
+    match = _REF_DEF_RE.match(line)
+    if match is None:
+        return None
+    label = match.group(1)
+    if "[" in label or len(label) > 999 or not " ".join(label.split()).casefold():
+        return None
+    parsed = _read_dest_and_title(match.group(2), 0)
+    if parsed is None:
+        return None
+    dest, cursor = parsed
+    if _skip_ws(match.group(2), cursor) != len(match.group(2)):
+        return None
+    return dest
+
+
+def _local_link_problem(source: Path, root: Path, raw_dest: str) -> str | None:
+    if raw_dest.startswith(_SKIP_LINK_PREFIXES):
+        return None
+    dest = unquote(raw_dest.split("#", 1)[0].split("?", 1)[0])
+    if not dest:
+        return None
+    if source.is_relative_to(root / "models") and dest.startswith("/"):
+        candidate = root / "models" / dest.lstrip("/")
+    else:
+        candidate = source.parent / dest
+    if candidate.exists():
+        return None
+    return f"{display(source, root)}: broken local link '{raw_dest}'"
+
+
 def check_links(root: Path) -> list[str]:
     errors: list[str] = []
-    regex = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
     skip = {".git", "__pycache__", ".venv", "node_modules"}
     for source in sorted(root.rglob("*.md")):
         if any(part in skip for part in source.parts):
             continue
-        fence: str | None = None
-        for line in source.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"^\s*(`{3,}|~{3,})", line)
-            if m:
-                marker = m.group(1)
-                if fence is None:
-                    fence = marker[0] * len(marker)
-                elif marker.startswith(fence):
-                    fence = None
+        for line in iter_visible_markdown(source.read_text(encoding="utf-8")):
+            for raw in _inline_destinations(line):
+                problem = _local_link_problem(source, root, raw)
+                if problem:
+                    errors.append(problem)
+            raw = _reference_destination(line)
+            if raw is None:
                 continue
-            if fence:
-                continue
-            for raw in regex.findall(re.sub(r"(`+)(.+?)\1", "", line)):
-                if raw.startswith(("http://", "https://", "mailto:", "#")):
-                    continue
-                dest = unquote(raw.split("#", 1)[0].split("?", 1)[0])
-                if not dest:
-                    continue
-                if source.is_relative_to(root / "models") and dest.startswith("/"):
-                    candidate = root / "models" / dest.lstrip("/")
-                else:
-                    candidate = source.parent / dest
-                if not candidate.exists():
-                    errors.append(f"{display(source, root)}: broken local link '{raw}'")
+            problem = _local_link_problem(source, root, raw)
+            if problem:
+                errors.append(problem)
     return errors
 
 
