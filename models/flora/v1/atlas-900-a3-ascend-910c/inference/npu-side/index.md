@@ -5,5 +5,6 @@
 * [显式前代后改用 FLA/Triton 近似 GDN，Rewarder prefill 单算子再快 1.41–1.81×](fla-triton-approximate-gdn-kernel.md)
 * [Flora Rewarder GDN prefill 的 solve_triangular 路径慢约 19×，改用显式前代](gdn-forward-substitution-for-slow-triangular-solve.md)
 * [accelerate.dispatch_model 多 die 前向出现层 16 指数放大与 NaN，改用手写连续层块流水线](replace-accelerate-dispatch-with-contiguous-layer-pipeline.md)
+* [标注角色切换加载 OOM：gc/empty_cache 未恢复，exit 42 交 supervisor 新进程重启](role-switch-oom-exit42-supervisor-restart.md)
 * [Rewarder terminal 用 score-prefix 只解一个数字 token，单集 job_s 2.05→1.50 s](terminal-score-prefix-constrained-decoding.md)
 * [Rewarder terminal 只量化 192 个 MLP Linear：HBM 51→35 GiB，单集 job_s 约降 7%](terminal-w8a8-mlp-quantization-for-memory-and-latency.md)
