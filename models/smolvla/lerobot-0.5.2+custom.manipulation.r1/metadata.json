@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "model": {
+    "slug": "smolvla",
+    "name": "SmolVLA"
+  },
+  "version": {
+    "slug": "lerobot-0.5.2+custom.manipulation.r1",
+    "official_release": false,
+    "upstream_version": "LeRobot 0.5.2 (SmolVLA, commit 09808183ca72)",
+    "custom_suffix": "custom.manipulation.r1",
+    "base_verified": true
+  },
+  "targets": {
+    "atlas-900-a3-ascend-910c": {
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
+      "documents": {
+        "training": {
+          "cpu-side": [],
+          "npu-side": []
+        },
+        "inference": {
+          "cpu-side": [],
+          "npu-side": [
+            "atlas-900-a3-ascend-910c/inference/npu-side/device-rng-limits-pointwise-alignment.md"
+          ]
+        }
+      }
+    }
+  }
+}
