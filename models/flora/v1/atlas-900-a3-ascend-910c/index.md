@@ -6,5 +6,5 @@
 
 # Subdirectories
 
-* [inference](inference/) - 推理阶段：GDN 算子路径与数值边界。
-* [training](training/) - 训练阶段：暂无已发布经验。
+* [inference](inference/) - Flora Rewarder 在 Atlas 900 A3 / Ascend 910C 上的推理阶段经验。
+* [training](training/) - Flora 训练阶段经验；当前暂无已发布条目。

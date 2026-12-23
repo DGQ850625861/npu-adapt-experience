@@ -6,5 +6,5 @@
 
 # Subdirectories
 
-* [cpu-side](cpu-side/) - 推理 CPU 侧：暂无已发布经验。
-* [npu-side](npu-side/) - 推理 NPU 侧：Flora Rewarder 推理适配经验。
+* [cpu-side](cpu-side/) - Flora 推理 CPU 侧经验；当前暂无已发布条目。
+* [npu-side](npu-side/) - Flora Rewarder 推理 NPU 侧经验。
