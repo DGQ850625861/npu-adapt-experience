@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "model": {
     "slug": "flora",
     "name": "Flora"
@@ -13,36 +13,7 @@
   },
   "targets": {
     "atlas-900-a3-ascend-910c": {
-      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
-      "documents": {
-        "training": {
-          "cpu-side": [],
-          "npu-side": []
-        },
-        "inference": {
-          "cpu-side": [
-            "atlas-900-a3-ascend-910c/inference/cpu-side/prefetch-future-failure-does-not-cancel-remaining-jobs.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/official-wgo-eval-protocol-and-aggregate-labels.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/rewarder-parallelism-pipeline-capacity-data-parallel-throughput.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/rubric-no-thinking-decode-and-parser-fallback.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/png-lossless-level-6-to-1-for-intermediate-frames.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/stagger-captioner-role-switches-with-max-caption-dies.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/in-memory-frames-bypass-intermediate-png.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/queue-depth-feedback-dynamic-role-scheduling.md",
-            "atlas-900-a3-ascend-910c/inference/cpu-side/lpt-cost-aware-sharding-for-rewarder-batches.md"
-          ],
-          "npu-side": [
-            "atlas-900-a3-ascend-910c/inference/npu-side/gdn-forward-substitution-for-slow-triangular-solve.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/fla-triton-approximate-gdn-kernel.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/replace-accelerate-dispatch-with-contiguous-layer-pipeline.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/terminal-score-prefix-constrained-decoding.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/terminal-w8a8-mlp-quantization-for-memory-and-latency.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/role-switch-oom-exit42-supervisor-restart.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/fla-ub-capacity-override-avoids-64kib-fallback.md",
-            "atlas-900-a3-ascend-910c/inference/npu-side/dense-reward-w8a8-output-drift-keep-bf16.md"
-          ]
-        }
-      }
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C"
     }
   }
 }

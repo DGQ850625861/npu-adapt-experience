@@ -13,7 +13,7 @@
 
 1. 按 `模型 → 版本 → 硬件目标 → 训练/推理 → CPU 侧/NPU 侧` 定位；目录命名与版本来源按 [TAXONOMY.md](TAXONOMY.md)。
 2. 复制 [TAXONOMY.md](TAXONOMY.md#5-唯一固定模板experience) 的固定模板，填全 frontmatter 与 `Context`、`Analysis`、`Change`、`Verification`、`Limits` 五个标题；不增加其他二级标题，未知环境写 `unknown`。
-3. 更新 `<version>/metadata.json` 中对应硬件目标的文档清单。
+3. 把经验正文放到对应叶子目录。新增普通经验不需要修改 `metadata.json`；只有新建或调整模型版本、官方基线和硬件目标时才更新版本 metadata。
 4. 用 OKF 工具生成/更新 `index.md`；保持目录结构、链接与索引一致。不需要逐条编辑 `log.md`，也不需要为了新增经验修改测试里的统计数。
 5. 本地运行：
 

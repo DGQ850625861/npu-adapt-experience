@@ -185,11 +185,11 @@ updated: YYYY-MM-DD
 
 ## 6. metadata.json
 
-每个版本目录一个，只记录模型、版本与允许的硬件目标及文档清单：
+每个版本目录一个，只记录模型、版本来源和允许的硬件目标；不登记经验文件清单：
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "model": {
     "slug": "flashocc",
     "name": "FlashOCC"
@@ -203,30 +203,26 @@ updated: YYYY-MM-DD
   },
   "targets": {
     "atlas-900-a3-ascend-910c": {
-      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
-      "documents": {
-        "training": { "cpu-side": [], "npu-side": [] },
-        "inference": { "cpu-side": [], "npu-side": [] }
-      }
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C"
     }
   }
 }
 ```
 
 - `model.slug` 等于模型目录名；`version.slug` 等于版本目录名。
-- `targets` 的键必须与版本目录下的硬件目标目录一一对应；每个目标必须有 `display` 和四个 `documents` 叶子键（缺少独立经验的叶子写空数组）。
-- 文档路径相对版本目录，必须为 `<target>/<stage>/<side>/<slug>.md`，存在且类型为 `Experience`。
-- 每篇经验只登记一次；`models/` 下所有非保留 Markdown 都必须登记。
+- `targets` 的键必须与版本目录下的硬件目标目录一一对应；每个目标只保留 `display`，不再写 `documents` 数组或逐篇登记路径。
+- 经验由文件系统自动发现：`models/` 下所有非保留 Markdown 都必须是符合 `<target>/<stage>/<side>/<slug>.md` 的 `Experience`；校验器直接读取正文、frontmatter 与路径，不再依赖文档登记清单。
+- 新增或修改普通经验只需增加/编辑对应 Markdown，不需要修改 metadata；新建模型版本、确认基线或新增硬件目标时才更新 metadata。
 - 官方版本：`official_release: true`、`custom_suffix: null`、`upstream_version` 为官方原始版本、`base_verified: true`。
 - 定制版本：`official_release: false`，`custom_suffix` 等于目录 `+` 后部分；确认官方基线时 `upstream_version` 非空且 `base_verified: true`；`unversioned+custom.*` 必须 `upstream_version: null` 且 `base_verified: false`。
 - metadata 是事实登记，不放说明文章、报告路径、状态或自由备注。
 
 ## 7. 质量与演进
 
-1. 发布前检查：目录字段一致、模板固定、metadata 登记、所有相对链接可达、OKF 索引与日志一致、不含凭据/私有信息。
+1. 发布前检查：目录字段一致、模板固定、metadata 版本信息有效、所有相对链接可达、OKF 索引一致、不含凭据/私有信息。
 2. `verified` 需要 `Verification` 中的实测依据；只做静态分析或引用他人结论要标明，不升格为已验证。
 3. 新增官方版本/定制版本/硬件目标分别新建对应目录；只改文档不升 `rN`。
-4. 移动或重命名通过单独结构 PR，更新全部入链与 metadata。
+4. 移动或重命名通过单独结构 PR，更新全部入链与索引。
 5. 过时内容不静默删除：保留文件，`status: deprecated`，在 `Limits` 写替代版本或不再推荐原因。
 6. 原始图片、完整迁移报告、工作日志属于仓库外证据；如果其中独有的事实重要，应提炼为符合本模板的文字与验证数字，而不是把长文搬进 `models/`。
 

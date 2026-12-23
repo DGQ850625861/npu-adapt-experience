@@ -20,7 +20,7 @@
 models/
 └── <model>/
     └── <version>/
-        ├── metadata.json       # 模型、官方基线、定制后缀、目标与经验清单
+        ├── metadata.json       # 模型、官方基线、定制后缀与硬件目标
         └── <hardware-target>/
             ├── training/{cpu-side,npu-side}/
             └── inference/{cpu-side,npu-side}/

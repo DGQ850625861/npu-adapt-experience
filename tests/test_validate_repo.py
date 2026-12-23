@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 import tempfile
@@ -51,11 +52,24 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual("Ascend 910C", parsed["stack_npu"])
         self.assertEqual("8.5.0", parsed["stack_cann"])
 
-    def test_unregistered_concept_is_reported(self) -> None:
-        (self.root / TARGET / "training/npu-side/extra.md").write_text(
-            "---\ntype: Experience\n---\n", encoding="utf-8"
-        )
-        self.assertTrue(any("concept not registered" in e for e in self.errors()))
+    def test_new_experience_is_discovered_without_metadata_registration(self) -> None:
+        before = collect_stats(self.root)
+        old_id = "flashocc/flashoccv2+custom.fisheye.r1/atlas-900-a3-ascend-910c/training/cpu-side/mmcv-cuda0-literal-check-use-torchrun"
+        new_id = "flashocc/flashoccv2+custom.fisheye.r1/atlas-900-a3-ascend-910c/training/cpu-side/auto-discovered"
+        text = (self.root / EXAMPLE).read_text(encoding="utf-8").replace(f"id: {old_id}", f"id: {new_id}")
+        target = self.root / TARGET / "training/cpu-side/auto-discovered.md"
+        target.write_text(text, encoding="utf-8")
+        self.assertEqual([], self.errors())
+        after = collect_stats(self.root)
+        self.assertEqual(before["experiences"] + 1, after["experiences"])
+        self.assertEqual(before["training"] + 1, after["training"])
+
+    def test_metadata_documents_registry_is_rejected(self) -> None:
+        path = self.root / VERSION / "metadata.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["targets"]["atlas-900-a3-ascend-910c"]["documents"] = {}
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+        self.assertTrue(any("must contain only display" in e for e in self.errors()))
 
     def test_removed_profile_artifact_is_rejected(self) -> None:
         (self.root / TARGET / "profile.md").write_text(
@@ -63,7 +77,7 @@ class ValidatorTests(unittest.TestCase):
         )
         errs = self.errors()
         self.assertTrue(any("unexpected target-level artifact" in e for e in errs), errs)
-        self.assertTrue(any("concept not registered" in e for e in errs), errs)
+        self.assertTrue(any("unexpected experience path" in e for e in errs), errs)
 
     def test_broken_local_link_is_reported(self) -> None:
         with (self.root / EXAMPLE).open("a", encoding="utf-8") as f:

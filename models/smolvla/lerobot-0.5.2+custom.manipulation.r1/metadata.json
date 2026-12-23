@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "model": {
     "slug": "smolvla",
     "name": "SmolVLA"
@@ -13,19 +13,7 @@
   },
   "targets": {
     "atlas-900-a3-ascend-910c": {
-      "display": "Atlas 900 A3 SuperPoD / Ascend 910C",
-      "documents": {
-        "training": {
-          "cpu-side": [],
-          "npu-side": []
-        },
-        "inference": {
-          "cpu-side": [],
-          "npu-side": [
-            "atlas-900-a3-ascend-910c/inference/npu-side/device-rng-limits-pointwise-alignment.md"
-          ]
-        }
-      }
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C"
     }
   }
 }

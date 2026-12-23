@@ -576,8 +576,8 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
             if not isinstance(meta, dict) or set(meta) != {"schema_version", "model", "version", "targets"}:
                 errs.append(f"{prefix}/metadata.json: top-level keys must be schema_version, model, version, targets")
                 continue
-            if meta.get("schema_version") != 1:
-                errs.append(f"{prefix}/metadata.json: schema_version must be 1")
+            if meta.get("schema_version") != 2:
+                errs.append(f"{prefix}/metadata.json: schema_version must be 2")
             model = meta.get("model")
             if not isinstance(model, dict) or set(model) != {"slug", "name"} or model.get("slug") != model_dir.name or not meaningful(model.get("name")):
                 errs.append(f"{prefix}/metadata.json: invalid model object")
@@ -615,18 +615,13 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
             for p in sorted(version_dir.iterdir()):
                 if p.is_file() and p.name not in {"metadata.json", "index.md"}:
                     errs.append(f"{display(p, root_path)}: unexpected version-level file (profiles/reports are not allowed)")
-            expected: dict[str, tuple[str, str, str]] = {}
             for tname, tdata in targets.items():
                 tprefix = f"{prefix}/metadata.json: targets.{tname}"
                 if not TARGET_RE.fullmatch(tname) or tname not in {p.name for p in target_dirs}:
                     errs.append(f"{tprefix}: invalid or missing target directory")
                     continue
-                if not isinstance(tdata, dict) or set(tdata) != {"display", "documents"} or not meaningful(tdata.get("display")):
-                    errs.append(f"{tprefix}: must contain only display and documents")
-                    continue
-                docs = tdata.get("documents")
-                if not isinstance(docs, dict) or set(docs) != set(STAGES):
-                    errs.append(f"{tprefix}.documents: must contain training and inference")
+                if not isinstance(tdata, dict) or set(tdata) != {"display"} or not meaningful(tdata.get("display")):
+                    errs.append(f"{tprefix}: must contain only display")
                     continue
                 tdir = version_dir / tname
                 if not (tdir / "index.md").is_file():
@@ -635,36 +630,21 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
                     if p.name not in {"index.md", *STAGES}:
                         errs.append(f"{display(p, root_path)}: unexpected target-level artifact")
                 for stage in STAGES:
-                    if not isinstance(docs.get(stage), dict) or set(docs.get(stage) or {}) != set(SIDES):
-                        errs.append(f"{tprefix}.documents.{stage}: must contain cpu-side and npu-side arrays")
-                        continue
                     for side in SIDES:
-                        items = docs[stage][side]
-                        if not isinstance(items, list):
-                            errs.append(f"{tprefix}.documents.{stage}.{side}: must be an array")
-                            continue
                         leaf = tdir / stage / side
                         if not (leaf / "index.md").is_file():
                             errs.append(f"{display(leaf, root_path)}/index.md: missing")
-                        for item in items:
-                            rel = safe_rel(item)
-                            if rel is None or not rel.startswith(f"{tname}/{stage}/{side}/") or not rel.endswith(".md"):
-                                errs.append(f"{tprefix}.documents.{stage}.{side}: invalid path {item!r}")
-                                continue
-                            if rel in expected:
-                                errs.append(f"{tprefix}: duplicate document {rel}")
-                                continue
-                            expected[rel] = (tname, stage, side)
-            actual = {p.relative_to(version_dir).as_posix() for p in version_dir.rglob("*.md") if p.name != "index.md"}
-            registered = set(expected)
-            for rel in sorted(actual - registered):
-                errs.append(f"{prefix}/{rel}: concept not registered (or obsolete Profile/Case/Report document)")
-            for rel, (tname, stage, side) in expected.items():
-                p = version_dir / rel
-                if not p.is_file():
-                    errs.append(f"{prefix}/{rel}: registered document missing")
-                else:
-                    errs.extend(check_experience(p, root_path, version_dir, tname, stage, side))
+            actual = sorted(p.relative_to(version_dir).as_posix() for p in version_dir.rglob("*.md") if p.name != "index.md")
+            for rel in actual:
+                parts = Path(rel).parts
+                if len(parts) != 4:
+                    errs.append(f"{prefix}/{rel}: unexpected experience path (expected <target>/<stage>/<side>/<slug>.md)")
+                    continue
+                tname, stage, side, _name = parts
+                if tname not in targets or stage not in STAGES or side not in SIDES:
+                    errs.append(f"{prefix}/{rel}: unexpected experience path (expected <target>/<stage>/<side>/<slug>.md)")
+                    continue
+                errs.extend(check_experience(version_dir / rel, root_path, version_dir, tname, stage, side))
     errs.extend(check_okf(root_path))
     errs.extend(check_links(root_path))
     errs.extend(check_public_boundary(root_path))
@@ -686,14 +666,20 @@ def collect_stats(root: str | os.PathLike[str]) -> dict[str, int]:
             stats["versions"] += 1
             try:
                 meta = json.loads(mp.read_text(encoding="utf-8"))
-                for _, tdata in meta.get("targets", {}).items():
+                for tname in meta.get("targets", {}):
+                    tdir = vd / tname
+                    if not tdir.is_dir():
+                        continue
                     stats["targets"] += 1
                     for stage in STAGES:
                         for side in SIDES:
-                            items = tdata["documents"][stage][side]
-                            stats["experiences"] += len(items)
-                            stats[stage] += len(items)
-            except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError):
+                            leaf = tdir / stage / side
+                            if not leaf.is_dir():
+                                continue
+                            count = sum(1 for p in leaf.glob("*.md") if p.is_file() and p.name != "index.md")
+                            stats["experiences"] += count
+                            stats[stage] += count
+            except (OSError, UnicodeError, json.JSONDecodeError, TypeError):
                 continue
     return stats
 
