@@ -2,4 +2,4 @@
 
 # Concepts
 
-<!-- no concepts directly in this directory yet -->
+* [bool mask 经 COCO polygon 往返重算后 top1-IoU 偏低，混用口径产生假象偏差](mask-polygon-roundtrip-skews-iou-comparison.md)
