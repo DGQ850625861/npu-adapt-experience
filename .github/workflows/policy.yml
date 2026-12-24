@@ -34,7 +34,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: python scripts/check_commit_message.py --kind pr-title --message "$PR_TITLE"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python scripts/check_commit_message.py --kind pr-title --message "$PR_TITLE (#$PR_NUMBER)"
 
       - name: Check commits introduced by pull request
         if: github.event_name == 'pull_request'
