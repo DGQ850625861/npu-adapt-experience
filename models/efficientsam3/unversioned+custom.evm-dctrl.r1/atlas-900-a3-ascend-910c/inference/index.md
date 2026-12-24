@@ -6,5 +6,5 @@
 
 # Subdirectories
 
-* [cpu-side](cpu-side/) - CPU 侧：评估数据、口径与证据管理。
-* [npu-side](npu-side/) - NPU 侧：暂未发布独立经验。
+* [cpu-side](cpu-side/) - 推理 CPU 侧：暂未发布独立经验。
+* [npu-side](npu-side/) - 推理 NPU 侧：暂未发布独立经验。

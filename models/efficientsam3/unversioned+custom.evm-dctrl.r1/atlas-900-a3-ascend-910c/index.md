@@ -6,5 +6,5 @@
 
 # Subdirectories
 
-* [inference](inference/) - 推理阶段：评估数据口径与设备执行经验。
-* [training](training/) - 训练阶段：CPU 侧启动、控制面与数据路径；NPU 侧算子、dtype 与集合通信。
+* [inference](inference/) - 推理阶段适配经验，按 CPU 侧与 NPU 侧组织。
+* [training](training/) - 训练阶段适配经验，按 CPU 侧与 NPU 侧组织。

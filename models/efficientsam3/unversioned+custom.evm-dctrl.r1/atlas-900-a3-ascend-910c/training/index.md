@@ -6,5 +6,5 @@
 
 # Subdirectories
 
-* [cpu-side](cpu-side/) - CPU 侧：启动编排、随机种子与环境变量。
-* [npu-side](npu-side/) - NPU 侧：算子、集合通信与设备执行验证。
+* [cpu-side](cpu-side/) - 训练 CPU 侧经验：随机种子、启动编排与环境变量。
+* [npu-side](npu-side/) - 训练 NPU 侧经验：算子、设备执行与验证方法。
