@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "model": {
+    "slug": "efficientsam3",
+    "name": "EfficientSAM3"
+  },
+  "version": {
+    "slug": "unversioned+custom.evm-dctrl.r1",
+    "official_release": false,
+    "upstream_version": null,
+    "custom_suffix": "custom.evm-dctrl.r1",
+    "base_verified": false
+  },
+  "targets": {
+    "atlas-900-a3-ascend-910c": {
+      "display": "Atlas 900 A3 SuperPoD / Ascend 910C"
+    }
+  }
+}

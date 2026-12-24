@@ -8,6 +8,7 @@ okf_version: "0.1"
 
 # Subdirectories
 
+* [efficientsam3](efficientsam3/) - EfficientSAM3 的模型版本、硬件目标适配经验与证据。
 * [flashocc](flashocc/) - FlashOCC 的模型版本、硬件目标适配经验与证据。
 * [flora](flora/) - Flora 视频数据引擎的模型版本与 NPU 适配经验。
 * [smolvla](smolvla/)
